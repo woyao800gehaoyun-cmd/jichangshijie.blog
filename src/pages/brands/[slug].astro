@@ -1,0 +1,165 @@
+---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import {
+  getAllAirports,
+  calcUnitPricePerGb,
+  getDataCompletenessScore,
+} from '../../data/airports/loader';
+import { SITE } from '../../data/site';
+
+export function getStaticPaths() {
+  return getAllAirports().map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props;
+const others = getAllAirports().filter((b) => b.slug !== brand.slug);
+const completeness = getDataCompletenessScore(brand);
+const canonicalPath = `/brands/${brand.slug}/`;
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `${brand.name} 品牌档案与套餐深度解析（2026–2027）`,
+    description: brand.description,
+    dateModified: `${brand.updated_at}T00:00:00+08:00`,
+    mainEntityOfPage: `${SITE.url}${canonicalPath}`,
+    author: { '@type': 'Organization', name: SITE.name },
+  },
+];
+---
+
+<AtlasLayout
+  title={`${brand.name}怎么样？套餐价格、每GB单价、优惠码 ${brand.promo_code} 与核验档案｜机场世界`}
+  description={`${brand.name}（${brand.archive_code}）完整数字档案：${brand.pricing}，优惠码 ${brand.promo_code}。查看全部 ${brand.packages.length} 档折前套餐、优缺点与核验状态。`}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  modifiedTime={brand.updated_at}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '品牌档案库', url: '/brands/' },
+    { name: brand.name, url: canonicalPath },
+  ]}
+  schemas={schemas}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span>
+        <a href="/brands/">品牌档案库</a><span>/</span>
+        <span>{brand.name}</span>
+      </nav>
+
+      <div style="display:grid;grid-template-columns:auto 1fr auto;gap:1.5rem;align-items:center;border:1px solid var(--rule-gray);border-top:3px solid var(--ink-forest);background:var(--paper-white);padding:1.5rem;margin-bottom:2rem;">
+        <img src={brand.logo} alt={`${brand.name} 品牌标识`} width="74" height="74" style="border:1px solid var(--rule-gray);" />
+        <div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin-bottom:0.4rem;">
+            <span class="archive-badge">{brand.archive_code}</span>
+            <span class="wine-tag">{brand.promotion_status}</span>
+            <span class="mono" style="font-size:0.76rem;color:var(--ink-subtle);">核验日期：{brand.last_verified} · 完整度 {completeness}%</span>
+          </div>
+          <h1 class="editorial-title" style="margin:0 0 0.35rem;font-size:clamp(1.75rem,3vw,2.45rem);">{brand.name} 品牌档案</h1>
+          <p style="margin:0;color:var(--ink-muted);">{brand.tagline}</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.55rem;">
+          <a href={brand.register_url} target="_blank" rel="sponsored noopener noreferrer nofollow" class="atlas-btn atlas-btn-blue">
+            访问 {brand.name} 官网 ↗
+          </a>
+          <a href={`/guides/review-${brand.slug}/`} class="atlas-btn atlas-btn-sm atlas-btn-paper">
+            阅读 {brand.name} 5000字深度测评 →
+          </a>
+          <div class="mono" style="font-size:0.8rem;text-align:center;padding:0.32rem 0.6rem;border:1px dashed var(--accent-wine);background:var(--paper-bone);">
+            优惠码：<strong style="color:var(--accent-wine);">{brand.promo_code}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="answer-first-box">
+        <span class="af-label">ARCHIVE BRIEF // 档案摘要</span>
+        <p>{brand.description}</p>
+      </div>
+
+      <h2 class="editorial-title" style="font-size:1.6rem;margin:2rem 0 1rem;">一、全部已核验折前套餐（共 {brand.packages.length} 档）</h2>
+      <div class="atlas-table-wrap" style="margin-bottom:2rem;">
+        <table class="atlas-table">
+          <thead>
+            <tr>
+              <th>套餐名称</th>
+              <th>计费周期</th>
+              <th>折前价格</th>
+              <th>流量配额</th>
+              <th>折前每 GB 单价</th>
+              <th>重置/倍率</th>
+              <th>设备与线路说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brand.packages.map((pkg) => {
+              const unit = calcUnitPricePerGb(pkg);
+              return (
+                <tr>
+                  <td><strong>{pkg.name}</strong> {pkg.recommended && <span class="archive-badge" style="margin-left:0.35rem;">主打</span>}</td>
+                  <td class="mono">{pkg.billing_type}</td>
+                  <td class="mono" style="font-weight:800;color:var(--atlas-blue);">{pkg.price}</td>
+                  <td class="mono">{pkg.traffic}</td>
+                  <td class="mono" style="font-weight:700;">{unit ? `¥${unit.toFixed(3)} / GB` : '待核验'}</td>
+                  <td style="font-size:0.84rem;">{pkg.traffic_period}<br/>倍率：{pkg.multiplier || '待核验'}</td>
+                  <td style="font-size:0.84rem;color:var(--atlas-ink-muted);">{pkg.device_limit}<br/>{pkg.route_info}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.35rem;margin-bottom:2rem;">
+        <div style="border:2px solid var(--atlas-ink);background:var(--atlas-paper);padding:1.25rem;">
+          <h2 class="editorial-title" style="margin:0 0 0.75rem;font-size:1.25rem;color:var(--atlas-blue);">核心优势</h2>
+          <ul style="margin:0;padding-left:1.2rem;font-size:0.92rem;">
+            {brand.advantages.map((a) => <li style="margin-bottom:0.45rem;">{a}</li>)}
+          </ul>
+        </div>
+        <div style="border:2px solid var(--atlas-ink);background:var(--atlas-paper);padding:1.25rem;">
+          <h2 class="editorial-title" style="margin:0 0 0.75rem;font-size:1.25rem;color:var(--atlas-vermilion);">局限与注意事项</h2>
+          <ul style="margin:0;padding-left:1.2rem;font-size:0.92rem;">
+            {brand.limitations.map((l) => <li style="margin-bottom:0.45rem;">{l}</li>)}
+          </ul>
+        </div>
+        <div style="border:2px solid var(--atlas-ink);background:var(--atlas-paper-deep);padding:1.25rem;">
+          <h2 class="editorial-title" style="margin:0 0 0.75rem;font-size:1.25rem;">适用人群与技术参数</h2>
+          <ul style="margin:0 0 0.8rem;padding-left:1.2rem;font-size:0.9rem;">
+            {brand.target_audience.map((t) => <li style="margin-bottom:0.35rem;">{t}</li>)}
+          </ul>
+          <div class="mono" style="font-size:0.78rem;color:var(--atlas-ink-muted);">
+            线路：{brand.route_type.join(' / ')}<br/>
+            IP 类型：{brand.ip_type.join(' / ')}<br/>
+            协议：{brand.protocols.join(' / ')}<br/>
+            核验说明：{brand.verification_status}
+          </div>
+        </div>
+      </div>
+
+      <div style="border:2px solid var(--atlas-ink);background:var(--atlas-paper);padding:1.25rem;margin-bottom:2rem;">
+        <h2 class="editorial-title" style="margin:0 0 0.55rem;font-size:1.25rem;">入榜理由与数据来源说明</h2>
+        <p style="margin:0 0 0.65rem;font-size:0.94rem;">{brand.ranking_reason}</p>
+        <p class="mono" style="margin:0;font-size:0.78rem;color:var(--atlas-ink-muted);">
+          数据来源：{brand.source}｜声明：{brand.promotion_note}
+        </p>
+      </div>
+
+      <h2 class="editorial-title" style="font-size:1.35rem;margin:0 0 0.9rem;">横向对比其他自有核验品牌</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.9rem;">
+        {others.map((o) => (
+          <a href={`/brands/${o.slug}/`} style="border:2px solid var(--atlas-ink);background:var(--atlas-paper);padding:0.9rem;color:var(--atlas-ink);">
+            <div class="mono" style="font-size:0.72rem;color:var(--atlas-blue);font-weight:800;">{o.archive_code}</div>
+            <strong style="font-size:1.05rem;">{o.name}</strong>
+            <div style="font-size:0.8rem;color:var(--atlas-ink-muted);margin-top:0.25rem;">{o.pricing}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

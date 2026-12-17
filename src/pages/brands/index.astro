@@ -1,0 +1,58 @@
+---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import BrandArchiveExplorer from '../../components/Archive/BrandArchiveExplorer.astro';
+import { getAllAirports } from '../../data/airports/loader';
+import { SITE } from '../../data/site';
+
+const airports = getAllAirports();
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '机场世界已核验自有品牌档案库',
+    numberOfItems: airports.length,
+    itemListElement: airports.map((b, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: b.name,
+      url: `${SITE.url}/brands/${b.slug}/`,
+    })),
+  },
+];
+---
+
+<AtlasLayout
+  title="机场品牌档案库：已核验自有品牌套餐、优惠码与核验状态｜机场世界"
+  description="机场世界数字档案馆收录的全部自有授权机场品牌目录，支持按计费形态筛选、展开全部折前套餐、多品牌横向对比与直达详情页。"
+  canonicalPath="/brands/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '品牌档案库', url: '/brands/' },
+  ]}
+  schemas={schemas}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>品牌档案库</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">ARCHIVE</span>
+        <div>
+          <h1 class="plate-title">机场品牌档案库</h1>
+          <p class="plate-sub">当前共收录 {airports.length} 个经过授权核验的自有品牌，采用可扩展独立 JSON 文件架构，未来新增品牌自动接入全站。</p>
+        </div>
+        <div class="plate-meta">VERIFIED: {SITE.updatedAt}</div>
+      </div>
+
+      <div class="answer-first-box">
+        <span class="af-label">ARCHIVE POLICY // 品牌收录与隔离原则</span>
+        <p>
+          本站仅收录用户正式授权并经过资费复核的自有品牌档案，严禁导入外部竞争参考站推荐品牌与优惠码。所有价格均按公开折前价展示，缺失的线路、协议或 IP 字段统一标明“待核验”。
+        </p>
+      </div>
+
+      <BrandArchiveExplorer />
+    </div>
+  </section>
+</AtlasLayout>

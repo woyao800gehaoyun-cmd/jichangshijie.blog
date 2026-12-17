@@ -1,0 +1,238 @@
+{
+  "generated_at": "2026-12-17",
+  "source_domain": "jichangu.wiki",
+  "policy": "参考网站推荐或评测的全部机场品牌严禁导入本项目（包括品牌名、Logo、官网链接、推广链接、优惠码、价格资料、排名、推荐理由与评价）。本项目仅使用用户提供的 6 个自有品牌档案及后续用户正式确认的新增品牌。",
+  "allowed_own_brands": [
+    "光年梯",
+    "极连云",
+    "边缘节点",
+    "快狸",
+    "速界",
+    "可信云"
+  ],
+  "excluded_count": 37,
+  "excluded_brands": [
+    {
+      "competitor_slug": "dalaoyun",
+      "brand_name_detected": "大佬云",
+      "source_url": "https://jichangu.wiki/ceping/dalaoyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "edgenova",
+      "brand_name_detected": "EdgeNova",
+      "source_url": "https://jichangu.wiki/ceping/edgenova/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "ermaoyun",
+      "brand_name_detected": "二猫云",
+      "source_url": "https://jichangu.wiki/ceping/ermaoyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "feimaoyun",
+      "brand_name_detected": "飞猫云",
+      "source_url": "https://jichangu.wiki/ceping/feimaoyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "feimaoyun-vs-weifeng",
+      "brand_name_detected": "飞猫云和微风网络哪个好？同为 7 元/月 50GB 的 IEPL 年付小包对比",
+      "source_url": "https://jichangu.wiki/duibi/feimaoyun-vs-weifeng/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "feiv",
+      "brand_name_detected": "飞V",
+      "source_url": "https://jichangu.wiki/ceping/feiv/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "firefly",
+      "brand_name_detected": "Firefly",
+      "source_url": "https://jichangu.wiki/ceping/firefly/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "guangnianti",
+      "brand_name_detected": "光年梯",
+      "source_url": "https://jichangu.wiki/ceping/guangnianti/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "guangsuyun",
+      "brand_name_detected": "光速云",
+      "source_url": "https://jichangu.wiki/ceping/guangsuyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "huanqiuti",
+      "brand_name_detected": "环球梯",
+      "source_url": "https://jichangu.wiki/ceping/huanqiuti/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "jilianyun",
+      "brand_name_detected": "极连云",
+      "source_url": "https://jichangu.wiki/ceping/jilianyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "kexinyun",
+      "brand_name_detected": "可信云",
+      "source_url": "https://jichangu.wiki/ceping/kexinyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "kuaili",
+      "brand_name_detected": "快狸",
+      "source_url": "https://jichangu.wiki/ceping/kuaili/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "kuajieyun",
+      "brand_name_detected": "跨界云",
+      "source_url": "https://jichangu.wiki/ceping/kuajieyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "langwang",
+      "brand_name_detected": "浪网",
+      "source_url": "https://jichangu.wiki/ceping/langwang/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "lingdongyun",
+      "brand_name_detected": "灵动云",
+      "source_url": "https://jichangu.wiki/ceping/lingdongyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "lingmao",
+      "brand_name_detected": "灵猫网络",
+      "source_url": "https://jichangu.wiki/ceping/lingmao/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "liulianyun",
+      "brand_name_detected": "榴莲云",
+      "source_url": "https://jichangu.wiki/ceping/liulianyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "muguang",
+      "brand_name_detected": "暮光网络",
+      "source_url": "https://jichangu.wiki/ceping/muguang/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "quanqiuyun",
+      "brand_name_detected": "全球云",
+      "source_url": "https://jichangu.wiki/ceping/quanqiuyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "shandianshu",
+      "brand_name_detected": "闪电鼠",
+      "source_url": "https://jichangu.wiki/ceping/shandianshu/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "shanyue",
+      "brand_name_detected": "闪跃",
+      "source_url": "https://jichangu.wiki/ceping/shanyue/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "shenxing",
+      "brand_name_detected": "神行加速",
+      "source_url": "https://jichangu.wiki/ceping/shenxing/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "sogoyun",
+      "brand_name_detected": "SOGO 云",
+      "source_url": "https://jichangu.wiki/ceping/sogoyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "sujie",
+      "brand_name_detected": "速界",
+      "source_url": "https://jichangu.wiki/ceping/sujie/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "tiziyun",
+      "brand_name_detected": "梯子云",
+      "source_url": "https://jichangu.wiki/ceping/tiziyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "u1s1",
+      "brand_name_detected": "U1S1",
+      "source_url": "https://jichangu.wiki/ceping/u1s1/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "weifeng",
+      "brand_name_detected": "微风网络",
+      "source_url": "https://jichangu.wiki/ceping/weifeng/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "weituyun",
+      "brand_name_detected": "唯兔云",
+      "source_url": "https://jichangu.wiki/ceping/weituyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "weituyun-vs-yuzhouyun",
+      "brand_name_detected": "唯兔云和宇宙云怎么选？两家 14.9 元月付 100GB 机场对比",
+      "source_url": "https://jichangu.wiki/duibi/weituyun-vs-yuzhouyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "wuyou",
+      "brand_name_detected": "无忧链接",
+      "source_url": "https://jichangu.wiki/ceping/wuyou/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "xingdaomeng",
+      "brand_name_detected": "星岛梦",
+      "source_url": "https://jichangu.wiki/ceping/xingdaomeng/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "xingdaomeng-vs-guangsuyun",
+      "brand_name_detected": "星岛梦和光速云哪个好？两家  年老牌机场的套餐、线路与测速对比",
+      "source_url": "https://jichangu.wiki/duibi/xingdaomeng-vs-guangsuyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "yifanyun",
+      "brand_name_detected": "一翻云",
+      "source_url": "https://jichangu.wiki/ceping/yifanyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "yinxingren",
+      "brand_name_detected": "隐形人",
+      "source_url": "https://jichangu.wiki/ceping/yinxingren/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "yunjiexian",
+      "brand_name_detected": "云界线",
+      "source_url": "https://jichangu.wiki/ceping/yunjiexian/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    },
+    {
+      "competitor_slug": "yuzhouyun",
+      "brand_name_detected": "宇宙云",
+      "source_url": "https://jichangu.wiki/ceping/yuzhouyun/",
+      "exclusion_reason": "参考网站评测/收录品牌，依据品牌隔离规则严禁导入本项目数据库、优惠码、排名或链接"
+    }
+  ]
+}

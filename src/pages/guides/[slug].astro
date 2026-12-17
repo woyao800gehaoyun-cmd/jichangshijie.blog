@@ -1,0 +1,172 @@
+---
+import { getCollection, render } from 'astro:content';
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const canonicalPath = `/guides/${d.slug}/`;
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const schemas: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: d.h1,
+    description: d.description,
+    inLanguage: 'zh-CN',
+    datePublished: `${d.publishedAt}T00:00:00+08:00`,
+    dateModified: `${d.updatedAt}T00:00:00+08:00`,
+    mainEntityOfPage: `${SITE.url}${canonicalPath}`,
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    keywords: d.keywords.join(', '),
+  },
+];
+
+if (d.faqs && d.faqs.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: d.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
+
+if (d.howToSteps && d.howToSteps.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: d.h1,
+    description: d.description,
+    step: d.howToSteps.map((s, idx) => ({
+      '@type': 'HowToStep',
+      position: idx + 1,
+      name: s.name,
+      text: s.text,
+    })),
+  });
+}
+---
+
+<AtlasLayout
+  title={d.title}
+  description={d.description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  publishedTime={d.publishedAt}
+  modifiedTime={d.updatedAt}
+  showReadingProgress={true}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '深度指南', url: '/guides/' },
+    { name: d.h1, url: canonicalPath },
+  ]}
+  schemas={schemas}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span>
+        <a href="/guides/">深度指南</a><span>/</span>
+        <span>{d.h1}</span>
+      </nav>
+
+      <header style="margin-bottom:2rem;border-bottom:2.5px solid var(--atlas-ink);padding-bottom:1.35rem;">
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.75rem;">
+          <span class="archive-badge badge-blue">{d.category}</span>
+          <span class="archive-badge">{d.priority}</span>
+          <span class="mono" style="font-size:0.78rem;color:var(--atlas-ink-muted);">
+            更新日期：{d.updatedAt} · 搜索意图：{d.intent} · 预计阅读 {d.readingMinutes} 分钟
+          </span>
+        </div>
+        <h1 class="editorial-title" style="margin:0 0 0.7rem;font-size:clamp(1.85rem,3.6vw,2.9rem);">
+          {d.h1}
+        </h1>
+        <p style="margin:0;font-size:1rem;color:var(--atlas-ink-muted);max-width:74ch;">
+          {d.description}
+        </p>
+      </header>
+
+      <div class="article-layout">
+        <article class="article-prose">
+          <div class="answer-first-box">
+            <span class="af-label">ANSWER-FIRST // 核心结论速览</span>
+            <p>{d.answerFirst}</p>
+          </div>
+
+          <Content />
+
+          {d.faqs && d.faqs.length > 0 && (
+            <section style="margin-top:2.4rem;padding-top:1.5rem;border-top:2px solid var(--atlas-ink);">
+              <h2 id="faq-section" style="margin-top:0;">常见问题 FAQ</h2>
+              <div class="atlas-faq">
+                {d.faqs.map((item) => (
+                  <details>
+                    <summary>{item.q}</summary>
+                    <div class="faq-body">{item.a}</div>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+        </article>
+
+        <aside class="toc-sidebar" aria-label="文章目录导航">
+          <p class="toc-title">ATLAS TOC // 文章目录</p>
+          <ul class="toc-list" id="article-toc-list">
+            {tocItems.map((h) => (
+              <li style={h.depth === 3 ? 'padding-left:0.75rem;' : ''}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+            {d.faqs && d.faqs.length > 0 && (
+              <li><a href="#faq-section">常见问题 FAQ</a></li>
+            )}
+          </ul>
+          <div style="margin-top:1.25rem;padding-top:1rem;border-top:1.5px solid var(--atlas-rule);display:grid;gap:0.55rem;">
+            <a href="/brands/" class="atlas-btn atlas-btn-sm atlas-btn-blue">查看 6 家品牌档案</a>
+            <a href="/tools/" class="atlas-btn atlas-btn-sm">使用单价与流量工具</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</AtlasLayout>
+
+<script is:inline>
+  (function () {
+    const links = [...document.querySelectorAll('#article-toc-list a')];
+    if (!links.length) return;
+    const targets = links
+      .map((a) => {
+        const href = a.getAttribute('href') || '';
+        return href.startsWith('#') ? document.getElementById(href.slice(1)) : null;
+      })
+      .filter(Boolean);
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            const id = '#' + e.target.id;
+            links.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === id));
+          }
+        });
+      },
+      { rootMargin: '-85px 0px -70% 0px' }
+    );
+    targets.forEach((t) => obs.observe(t));
+  })();
+</script>

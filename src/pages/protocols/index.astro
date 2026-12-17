@@ -1,0 +1,45 @@
+﻿---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import { PROTOCOLS } from '../../data/protocols';
+---
+
+<AtlasLayout
+  title="网络代理协议图鉴：Shadowsocks、VMess、VLESS、Trojan与Hysteria2｜机场世界"
+  description="系统对比2026–2027年主流机场代理协议（SS/SS-2022、VMess、Trojan、VLESS Reality、Hysteria2）的加密方式、传输载体与适用场景。"
+  canonicalPath="/protocols/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '代理协议图鉴', url: '/protocols/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>代理协议图鉴</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">PROTOCOLS</span>
+        <div>
+          <h1 class="plate-title">网络代理协议图鉴</h1>
+          <p class="plate-sub">厘清 Shadowsocks、VMess、Trojan、VLESS 与 Hysteria2 的底层传输差异与客户端适配。</p>
+        </div>
+        <div class="plate-meta">5 CORE PROTOCOLS</div>
+      </div>
+
+      <div style="display:grid;gap:1.15rem;">
+        {PROTOCOLS.map((p, idx) => (
+          <article style="border:1px solid var(--rule-gray);border-top:2px solid var(--ink-forest);background:var(--atlas-paper);padding:1.35rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">
+              <span class="archive-badge badge-blue">PROTO 0{idx + 1} · {p.era}</span>
+              <span class="mono" style="font-size:0.8rem;color:var(--atlas-ink-muted);">传输：{p.transport} · 加密：{p.encryption}</span>
+            </div>
+            <h2 class="editorial-title" style="margin:0 0 0.5rem;font-size:1.45rem;">{p.name}</h2>
+            <p style="margin:0 0 0.5rem;font-size:0.94rem;">{p.characteristics}</p>
+            <p style="margin:0 0 0.9rem;font-size:0.88rem;color:var(--atlas-ink-muted);"><strong>典型适用场景：</strong>{p.bestFor}</p>
+            <a href={p.guideSlug} class="atlas-btn atlas-btn-sm">阅读 {p.name.split(' ')[0]} 完整指南 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

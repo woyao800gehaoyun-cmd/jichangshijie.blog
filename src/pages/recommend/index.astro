@@ -1,0 +1,47 @@
+﻿---
+import { getCollection } from 'astro:content';
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import BrandArchiveExplorer from '../../components/Archive/BrandArchiveExplorer.astro';
+
+const articles = await getCollection('articles');
+const topicArticles = articles.filter((a) => a.data.category === '核心推荐' || a.data.category === '场景专题');
+---
+
+<AtlasLayout
+  title="2026–2027年机场推荐清单与场景索引｜机场世界"
+  description="按预算、计费周期（月付/年付/不限时）、专线、AI与流媒体使用场景分类的2026–2027年机场推荐清单。"
+  canonicalPath="/recommend/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '推荐清单', url: '/recommend/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>推荐清单</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">RECOMMEND</span>
+        <div>
+          <h1 class="plate-title">2026–2027年机场推荐清单</h1>
+          <p class="plate-sub">先按真实使用场景定位专题指南，再对照 6 个已核验自有品牌折前档案做决策。</p>
+        </div>
+        <div class="plate-meta">{topicArticles.length} TOPIC DOSSIERS</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.9rem;margin-bottom:2.5rem;">
+        {topicArticles.map((art) => (
+          <a href={`/guides/${art.data.slug}/`} style="border:1px solid var(--rule-gray);border-top:2px solid var(--ink-forest);background:var(--atlas-paper);padding:1rem;color:var(--atlas-ink);">
+            <span class="archive-badge badge-blue" style="margin-bottom:0.45rem;">{art.data.category}</span>
+            <h2 class="editorial-title" style="margin:0 0 0.35rem;font-size:1.12rem;">{art.data.h1}</h2>
+            <p style="margin:0;font-size:0.84rem;color:var(--atlas-ink-muted);">{art.data.description}</p>
+          </a>
+        ))}
+      </div>
+
+      <h2 class="editorial-title" style="font-size:1.65rem;margin:0 0 1.15rem;">已核验自有品牌快捷筛选</h2>
+      <BrandArchiveExplorer />
+    </div>
+  </section>
+</AtlasLayout>

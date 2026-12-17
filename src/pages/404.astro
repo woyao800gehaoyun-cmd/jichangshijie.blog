@@ -1,0 +1,26 @@
+---
+import AtlasLayout from '../layouts/AtlasLayout.astro';
+---
+
+<AtlasLayout
+  title="404 页面未找到｜机场世界"
+  description="您访问的页面不存在或已迁移，可返回机场世界首页或使用站内 Ctrl+K 搜索档案。"
+  canonicalPath="/404/"
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <section class="atlas-band">
+    <div class="container" style="text-align:center;padding-block:3rem;">
+      <span class="archive-badge badge-vermilion" style="margin-bottom:0.85rem;">COORDINATE NOT FOUND · 404</span>
+      <h1 class="editorial-title" style="font-size:clamp(2rem,5vw,3.6rem);margin:0 0 0.8rem;">该坐标暂无收录档案</h1>
+      <p style="max-width:52ch;margin:0 auto 1.8rem;color:var(--atlas-ink-muted);">
+        您访问的路径可能已调整或拼写有误。建议返回首页地图索引，或按 Ctrl+K 检索全站档案。
+      </p>
+      <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+        <a href="/" class="atlas-btn">返回机场世界首页</a>
+        <a href="/brands/" class="atlas-btn atlas-btn-paper">查阅品牌档案库</a>
+        <a href="/guides/" class="atlas-btn atlas-btn-blue">浏览 55 篇指南</a>
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

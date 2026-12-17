@@ -1,0 +1,28 @@
+---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+---
+
+<AtlasLayout
+  title="隐私说明｜机场世界"
+  description="机场世界（jichangshijie.blog）隐私保护说明：全站静态构建、工具纯本地运行、不收集个人订阅链接与敏感信息。"
+  canonicalPath="/privacy/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '隐私说明', url: '/privacy/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航"><a href="/">首页</a><span>/</span><span>隐私说明</span></nav>
+      <div class="plate-header"><span class="plate-num">PRIVACY</span><div><h1 class="plate-title">隐私说明</h1></div></div>
+      <div class="article-prose">
+        <p>机场世界（jichangshijie.blog）是纯静态信息与工具站点。我们高度重视访问者隐私：</p>
+        <ul>
+          <li>站内所有计算器、流量估算器、套餐对比器与 Pagefind 搜索均在您的浏览器本地执行，不会向本站服务器上传您的输入数值或订阅链接。</li>
+          <li>本站不要求注册登录，不主动收集个人身份信息。</li>
+          <li>点击外链跳转至第三方服务商官网后，相关隐私政策由目标站点自行负责，请妥善保护个人账号与支付安全。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

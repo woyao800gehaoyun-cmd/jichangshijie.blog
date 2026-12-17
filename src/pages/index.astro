@@ -1,0 +1,911 @@
+---
+import { getCollection } from 'astro:content';
+import AtlasLayout from '../layouts/AtlasLayout.astro';
+import BrandArchiveExplorer from '../components/Archive/BrandArchiveExplorer.astro';
+import RankingShowcase from '../components/Ranking/RankingShowcase.astro';
+import RouteKnowledgeArchive from '../components/Protocols/RouteKnowledgeArchive.astro';
+import { getAllAirports, getAllPackages } from '../data/airports/loader';
+import { VERIFIED_RISK_INCIDENTS } from '../data/riskWatch';
+import { SITE } from '../data/site';
+
+const airports = getAllAirports();
+const packages = getAllPackages();
+const articles = await getCollection('articles');
+
+const topPackages = packages
+  .filter((p) => p.unitPricePerGb !== null)
+  .sort((a, b) => (a.unitPricePerGb ?? 99) - (b.unitPricePerGb ?? 99))
+  .slice(0, 12);
+
+const catalogArticles = articles
+  .filter((a) => ['P0', 'P1'].includes(a.data.priority) || a.data.category === '核心推荐')
+  .slice(0, 14);
+
+const homeSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '2026–2027年机场推荐自有核验品牌档案',
+    numberOfItems: airports.length,
+    itemListElement: airports.map((b, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: b.name,
+      url: `${SITE.url}/brands/${b.slug}/`,
+    })),
+  },
+];
+
+const deviceManuals = [
+  {
+    code: 'OS-01',
+    os: 'Windows',
+    primary: 'Clash Verge Rev / v2rayN',
+    formats: 'Clash YAML · Base64 · sing-box',
+    note: '桌面主力推荐 mihomo 内核（Clash Verge Rev）开启规则模式或 TUN 模式接管终端；偏好双内核日志排错选用 v2rayN。',
+    href: '/guides/windows-airport-clients/',
+  },
+  {
+    code: 'OS-02',
+    os: 'macOS (Mac)',
+    primary: 'Clash Verge Rev / Stash',
+    formats: 'Clash YAML · mihomo',
+    note: 'Apple Silicon 原生低功耗运行；开源免费选 Clash Verge Rev，苹果生态无缝同步配置选 Stash。',
+    href: '/guides/mac-airport-clients/',
+  },
+  {
+    code: 'OS-03',
+    os: 'iOS (iPhone / iPad)',
+    primary: 'Shadowrocket / Stash / Quantumult X',
+    formats: 'Base64 · Clash YAML · QX',
+    note: '新手通用首选小火箭（Shadowrocket）；习惯桌面 Clash 规则选 Stash；需精细策略组与重写选 Quantumult X。',
+    href: '/guides/ios-airport-clients/',
+  },
+  {
+    code: 'OS-04',
+    os: 'Android',
+    primary: 'FlClash / v2rayNG / Hiddify',
+    formats: 'Clash YAML · Base64 · sing-box',
+    note: '重视“分应用代理”以绕过国内银行与本地应用；Clash 订阅首选 FlClash，通用 V2Ray 订阅选 v2rayNG。',
+    href: '/guides/android-airport-clients/',
+  },
+  {
+    code: 'OS-05',
+    os: 'Linux / 服务器',
+    primary: 'mihomo / sing-box / Hiddify',
+    formats: 'YAML · sing-box JSON',
+    note: '桌面发行版可用 Clash Verge Rev；服务器、WSL2 与软路由建议直接通过 systemd 运行 sing-box 或 mihomo。',
+    href: '/guides/linux-airport-clients/',
+  },
+];
+---
+
+<AtlasLayout
+  title="2026–2027年机场推荐｜机场世界 jichangshijie.blog"
+  description="机场世界（jichangshijie.blog）— 2026–2027年机场推荐与2026–2027年梯子推荐独立数字档案馆。提供6大已核验自有品牌档案、编辑部排行榜、每GB单价研究、技术图解、6款本地工具与55篇原创指南。"
+  canonicalPath="/"
+  schemas={homeSchemas}
+>
+  <!-- =========================================================================
+       第二部分：超大编辑式头条（纯纸张白背景、错位排版、酒红标记、文字索引入口）
+       ========================================================================= -->
+  <section class="broadsheet-lead">
+    <div class="container">
+      <div class="lead-meta-row line-reveal">
+        <span class="wine-tag">年度独立核验特刊</span>
+        <span class="mono lead-kicker">VOL. 2026–2027 · 第二核心专题：2026–2027年梯子推荐</span>
+        <span class="mono lead-date">全站核验 {SITE.updatedAt}</span>
+      </div>
+
+      <div class="lead-headline-block">
+        <h1 class="broadsheet-h1">
+          <span class="h1-line-1 line-reveal line-reveal-delay-1">2026–2027年</span>
+          <span class="h1-line-2 line-reveal line-reveal-delay-2">
+            机场推荐<em class="h1-wine-dot" aria-hidden="true">。</em>
+          </span>
+        </h1>
+
+        <div class="lead-side-annotation line-reveal line-reveal-delay-2">
+          <div class="mono" style="font-size:0.72rem;color:var(--accent-wine);font-weight:700;margin-bottom:0.35rem;">
+            EDITORIAL NOTE // 编者按
+          </div>
+          <p style="margin:0;font-size:0.9rem;color:var(--ink-muted);line-height:1.72;">
+            本刊拒绝虚构测速与黑箱打分。仅收录用户授权的 {airports.length} 个自有品牌公开折前档案（共 {packages.length} 档套餐），严格分离合作推广序列与客观每 GB 单价榜单。
+          </p>
+        </div>
+      </div>
+
+      <div class="lead-footer-bar line-reveal line-reveal-delay-3">
+        <p class="lead-deck">
+          从机场品牌档案、折前每 GB 真实单价，到 IPLC/IEPL/BGP 线路原理与五端客户端手册——探索机场世界，找到适合自己的网络线路。
+        </p>
+
+        <!-- 编辑式文字索引入口（彻底摒弃三个横向大按钮） -->
+        <nav class="editorial-entry-links" aria-label="核心推荐与工具入口">
+          <a href="#section-brands" class="entry-link-item">
+            <span class="mono entry-num">01</span>
+            <span>查阅 {airports.length} 家品牌档案</span>
+          </a>
+          <a href="#section-ranking" class="entry-link-item">
+            <span class="mono entry-num">02</span>
+            <span>编辑部十维排行榜</span>
+          </a>
+          <a href="/guides/tizi-recommendation-2026-2027/" class="entry-link-item">
+            <span class="mono entry-num">03</span>
+            <span>2026–2027年梯子推荐</span>
+          </a>
+          <a href="/tools/" class="entry-link-item">
+            <span class="mono entry-num">04</span>
+            <span>单价与流量本地工具</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       第三部分：重点专题编辑区（报纸头版非对称多栏：1主专题 + 2辅助专题 + 多小栏目）
+       ========================================================================= -->
+  <section class="editorial-band" id="section-frontpage">
+    <div class="container">
+      <div class="chapter-rail">
+        <div class="chapter-vertical">
+          <span class="chapter-no">01</span>
+          <span class="chapter-vtext">头版专题</span>
+        </div>
+
+        <div>
+          <div class="section-inline-head">
+            <h2 class="serif-title">重点专题编辑区</h2>
+            <span class="mono" style="font-size:0.76rem;color:var(--ink-subtle);">FRONT PAGE DOSSIERS · 非对称多栏导读</span>
+          </div>
+
+          <div class="frontpage-grid">
+            <!-- 大型主专题（左宽栏） -->
+            <article class="fp-lead">
+              <div class="fp-plate-visual" data-parallax-el>
+                <div class="mono fp-plate-meta">COVER DOSSIER · P0 支柱报告</div>
+                <div class="serif-title fp-plate-quote">
+                  「算清每 GB 真实成本，先月付试水本地宽带，再决定是否购入百元内年付或不限时备用。」
+                </div>
+                <div class="mono fp-plate-stats">
+                  <span>收录品牌：{airports.length} 家</span>
+                  <span>核验套餐：{packages.length} 档</span>
+                  <span>原创指南：{articles.length} 篇</span>
+                </div>
+              </div>
+              <div class="fp-lead-copy">
+                <span class="wine-tag">头版主专题</span>
+                <h3 class="serif-title" style="margin:0.6rem 0 0.55rem;font-size:clamp(1.45rem,2.4vw,1.95rem);">
+                  <a href="/guides/airport-recommendation-2026-2027/">2026–2027年机场推荐完整指南：按预算、周期与线路选型</a>
+                </h3>
+                <p style="margin:0 0 1rem;font-size:0.94rem;color:var(--ink-muted);">
+                  横向拆解 15 元低门槛纯月付、百元内年付小包、不限时按量备用与 500G–1.2T 大流量阶梯，附带 6 家自有品牌优惠码核对表与购前防坑清单。
+                </p>
+                <a href="/guides/airport-recommendation-2026-2027/" class="editorial-link">阅读头版完整报告 →</a>
+              </div>
+            </article>
+
+            <!-- 两个辅助专题（中栏上下分置） -->
+            <div class="fp-secondary-col">
+              <article class="fp-secondary-item">
+                <span class="mono fp-cat">核心专题 · 02</span>
+                <h3 class="serif-title" style="margin:0.35rem 0 0.45rem;font-size:1.25rem;">
+                  <a href="/guides/tizi-recommendation-2026-2027/">2026–2027年梯子推荐：协议演进与五端客户端搭配</a>
+                </h3>
+                <p style="margin:0 0 0.7rem;font-size:0.86rem;color:var(--ink-muted);">
+                  解释为何 2026–2027 年应告别传统闭源 VPN，转向标准订阅 + Clash Verge Rev / Shadowrocket / sing-box 的精细分流架构。
+                </p>
+                <a href="/guides/tizi-recommendation-2026-2027/" class="editorial-link" style="font-size:0.84rem;">阅读指南 →</a>
+              </article>
+
+              <article class="fp-secondary-item">
+                <span class="mono fp-cat">资费专题 · 03</span>
+                <h3 class="serif-title" style="margin:0.35rem 0 0.45rem;font-size:1.25rem;">
+                  <a href="/guides/cost-effective-airports/">性价比与便宜机场横评：从 ¥0.119/GB 到百元内年付</a>
+                </h3>
+                <p style="margin:0 0 0.7rem;font-size:0.86rem;color:var(--ink-muted);">
+                  不靠情绪化种草，用折前单价公式对比极连云 1T 档、快狸 250G 灵狸档、光年梯 120G 与可信云 150G 档位。
+                </p>
+                <a href="/guides/cost-effective-airports/" class="editorial-link" style="font-size:0.84rem;">查看单价拆解 →</a>
+              </article>
+            </div>
+
+            <!-- 右侧小型栏目入口列表 -->
+            <aside class="fp-briefs-col" aria-label="快捷栏目导览">
+              <div class="mono" style="font-size:0.74rem;color:var(--accent-wine);font-weight:700;padding-bottom:0.55rem;border-bottom:1.5px solid var(--ink-forest);">
+                COLUMNS // 热门专题与风险快讯
+              </div>
+              <ul class="fp-brief-list">
+                <li>
+                  <a href="/guides/ai-airports/">
+                    <span class="mono">AI 上网</span>
+                    <strong>ChatGPT / Claude / Gemini / Cursor 机场与分流规则</strong>
+                  </a>
+                </li>
+                <li>
+                  <a href="/guides/onetime-airports/">
+                    <span class="mono">不限时包</span>
+                    <strong>光年梯 89元/200G 与极连云 399元/600G 按量对比</strong>
+                  </a>
+                </li>
+                <li>
+                  <a href="/guides/streaming-airports/">
+                    <span class="mono">流媒体</span>
+                    <strong>Netflix / Disney+ / TikTok 地区节点与 4K 流量核算</strong>
+                  </a>
+                </li>
+                <li>
+                  <a href="/troubleshooting/">
+                    <span class="mono">故障排查</span>
+                    <strong>节点全部超时、订阅更新失败与 DNS 冲突分层排错</strong>
+                  </a>
+                </li>
+                <li>
+                  <a href="/risk-watch/">
+                    <span class="mono">风险观察</span>
+                    <strong>当前已核验异常事件：{VERIFIED_RISK_INCIDENTS.length} 条（无证据不预警）</strong>
+                  </a>
+                </li>
+                <li>
+                  <a href="/guides/airport-promo-code-guide/">
+                    <span class="mono">优惠码</span>
+                    <strong>6 个自有品牌官方优惠码与折前/折后核对清单</strong>
+                  </a>
+                </li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       第四部分：机场品牌档案（纵向档案行式列表 + 搜索筛选 + 动态扩展）
+       ========================================================================= -->
+  <section class="editorial-band band-white reveal" id="section-brands">
+    <div class="container">
+      <div class="chapter-rail">
+        <div class="chapter-vertical">
+          <span class="chapter-no">02</span>
+          <span class="chapter-vtext">品牌档案</span>
+        </div>
+
+        <div>
+          <div class="section-inline-head">
+            <div>
+              <h2 class="serif-title">机场品牌档案库</h2>
+              <p class="section-sub">共收录 {airports.length} 家自有核验品牌，独立 JSON 档案驱动，支持无限扩展；缺失字段统一标注“待核验”。</p>
+            </div>
+            <a href="/brands/" class="editorial-link" style="font-size:0.86rem;">查看独立品牌目录 →</a>
+          </div>
+
+          <BrandArchiveExplorer />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       第五部分：机场排行榜（编辑部排行榜：大号衬线序号 + 非对称细节变化）
+       ========================================================================= -->
+  <section class="editorial-band reveal" id="section-ranking">
+    <div class="container">
+      <div class="chapter-rail">
+        <div class="chapter-vertical">
+          <span class="chapter-no">03</span>
+          <span class="chapter-vtext">编辑部榜单</span>
+        </div>
+
+        <div>
+          <div class="section-inline-head">
+            <div>
+              <h2 class="serif-title">2026–2027年机场排行榜</h2>
+              <p class="section-sub">严格区分「合作推广序列」与「折前起步价 / 每 GB 单价」客观排名，公开每条入榜依据。</p>
+            </div>
+            <a href="/ranking/" class="editorial-link" style="font-size:0.86rem;">进入完整排行榜页 →</a>
+          </div>
+
+          <RankingShowcase />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       第六部分：套餐研究（桌面端完整数据表 + 手机端纵向易读卡片）
+       ========================================================================= -->
+  <section class="editorial-band band-white reveal" id="section-packages">
+    <div class="container">
+      <div class="chapter-rail">
+        <div class="chapter-vertical">
+          <span class="chapter-no">04</span>
+          <span class="chapter-vtext">套餐研究</span>
+        </div>
+
+        <div>
+          <div class="section-inline-head">
+            <div>
+              <h2 class="serif-title">套餐研究与每 GB 成本账本</h2>
+              <p class="section-sub">精选折前每 GB 单价最优的 12 档月付、年付与不限时方案；可前往工具中心计入倍率精准换算。</p>
+            </div>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+              <a href="/packages/" class="editorial-link" style="font-size:0.86rem;">全部 {packages.length} 档套餐 →</a>
+              <a href="/tools/#tool-unit-price" class="editorial-link" style="font-size:0.86rem;">单价计算器 →</a>
+            </div>
+          </div>
+
+          <!-- Desktop Data Table -->
+          <div class="pkg-desktop-wrap atlas-table-wrap">
+            <table class="atlas-table">
+              <thead>
+                <tr>
+                  <th>品牌与套餐</th>
+                  <th>计费周期</th>
+                  <th>折前价格</th>
+                  <th>流量配额</th>
+                  <th>折前每 GB 成本</th>
+                  <th>倍率与重置规则</th>
+                </tr>
+              </thead>
+              <tbody>
+                {topPackages.map((pkg) => (
+                  <tr>
+                    <td>
+                      <a href={`/brands/${pkg.brandSlug}/`} style="font-weight:700;">
+                        {pkg.brandName} · {pkg.name}
+                      </a>
+                    </td>
+                    <td class="mono">{pkg.billing_type}</td>
+                    <td class="mono" style="font-weight:700;color:var(--accent-wine);">{pkg.price}</td>
+                    <td class="mono">{pkg.traffic}</td>
+                    <td class="mono" style="font-weight:800;">¥{pkg.unitPricePerGb?.toFixed(3)} / GB</td>
+                    <td style="font-size:0.84rem;color:var(--ink-muted);">{pkg.multiplier || '待核验'} · {pkg.traffic_period}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Vertical Ledger (<= 768px) -->
+          <div class="pkg-mobile-list">
+            {topPackages.slice(0, 8).map((pkg) => (
+              <article class="pkg-mobile-item">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.35rem;">
+                  <a href={`/brands/${pkg.brandSlug}/`} class="serif-title" style="font-size:1.08rem;">
+                    {pkg.brandName} · {pkg.name}
+                  </a>
+                  <span class="mono" style="font-weight:800;color:var(--accent-wine);font-size:0.9rem;">
+                    ¥{pkg.unitPricePerGb?.toFixed(3)}/GB
+                  </span>
+                </div>
+                <div class="mono" style="font-size:0.78rem;color:var(--ink-muted);display:flex;flex-wrap:wrap;gap:0.4rem 0.9rem;">
+                  <span>周期：{pkg.billing_type}</span>
+                  <span>折前：{pkg.price}</span>
+                  <span>流量：{pkg.traffic}</span>
+                </div>
+                <div style="font-size:0.78rem;color:var(--ink-subtle);margin-top:0.25rem;">
+                  {pkg.traffic_period} · 倍率：{pkg.multiplier || '待核验'}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       第七部分：线路与技术百科（知识档案 + SVG 架构图解，无地图背景）
+       ========================================================================= -->
+  <section class="editorial-band reveal" id="section-routes">
+    <div class="container">
+      <div class="chapter-rail">
+        <div class="chapter-vertical">
+          <span class="chapter-no">05</span>
+          <span class="chapter-vtext">线路百科</span>
+        </div>
+
+        <div>
+          <div class="section-inline-head">
+            <div>
+              <h2 class="serif-title">线路架构与技术百科档案</h2>
+              <p class="section-sub">以网络转发层图解取代营销话术，厘清直连、中转、多线 BGP、IPLC 与 IEPL 及五大主流代理协议。</p>
+            </div>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+              <a href="/routes/" class="editorial-link" style="font-size:0.86rem;">线路专题页 →</a>
+              <a href="/encyclopedia/" class="editorial-link" style="font-size:0.86rem;">术语百科 →</a>
+            </div>
+          </div>
+
+          <RouteKnowledgeArchive />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       第八部分：客户端中心（设备说明书式五端排版）
+       ========================================================================= -->
+  <section class="editorial-band band-white reveal" id="section-clients">
+    <div class="container">
+      <div class="chapter-rail">
+        <div class="chapter-vertical">
+          <span class="chapter-no">06</span>
+          <span class="chapter-vtext">客户端手册</span>
+        </div>
+
+        <div>
+          <div class="section-inline-head">
+            <div>
+              <h2 class="serif-title">五端设备客户端说明书</h2>
+              <p class="section-sub">Windows、macOS、iOS、Android 与 Linux 独立配置入口与订阅格式兼容说明。</p>
+            </div>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+              <a href="/clients/" class="editorial-link" style="font-size:0.86rem;">全部 9 款客户端 →</a>
+              <a href="/tools/#tool-client-helper" class="editorial-link" style="font-size:0.86rem;">客户端选择助手 →</a>
+            </div>
+          </div>
+
+          <div class="manual-spec-grid">
+            {deviceManuals.map((m) => (
+              <article class="manual-col">
+                <div class="mono manual-code">{m.code}</div>
+                <h3 class="serif-title manual-os">{m.os}</h3>
+                <div class="manual-spec-block">
+                  <span class="mono manual-label">推荐主力</span>
+                  <strong>{m.primary}</strong>
+                </div>
+                <div class="manual-spec-block">
+                  <span class="mono manual-label">兼容格式</span>
+                  <span class="mono" style="font-size:0.78rem;color:var(--ink-muted);">{m.formats}</span>
+                </div>
+                <p class="manual-note">{m.note}</p>
+                <a href={m.href} class="editorial-link" style="font-size:0.84rem;margin-top:auto;">
+                  打开 {m.os.split(' ')[0]} 手册 →
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       第九部分：深度文章（独立出版物文章目录：标题、分类、摘要、发布日期）
+       ========================================================================= -->
+  <section class="editorial-band reveal" id="section-articles">
+    <div class="container">
+      <div class="chapter-rail">
+        <div class="chapter-vertical">
+          <span class="chapter-no">07</span>
+          <span class="chapter-vtext">出版物目录</span>
+        </div>
+
+        <div>
+          <div class="section-inline-head">
+            <div>
+              <h2 class="serif-title">独立出版物：深度文章目录</h2>
+              <p class="section-sub">全站共原创发布 {articles.length} 篇深度报告与技术教程，每篇均配备 Answer-First 摘要与结构化问答。</p>
+            </div>
+            <a href="/guides/" class="editorial-link" style="font-size:0.86rem;">查阅全部 {articles.length} 篇文章 →</a>
+          </div>
+
+          <div class="publication-toc">
+            {catalogArticles.map((art, i) => (
+              <a href={`/guides/${art.data.slug}/`} class="pub-toc-row">
+                <span class="mono pub-idx">{String(i + 1).padStart(2, '0')}</span>
+                <span class="mono pub-cat">{art.data.category}</span>
+                <div class="pub-main">
+                  <h3 class="serif-title pub-title">{art.data.h1}</h3>
+                  <p class="pub-desc">{art.data.description}</p>
+                </div>
+                <span class="mono pub-date">{art.data.updatedAt}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</AtlasLayout>
+
+<style>
+  /* =========================================================================
+     第二部分：超大编辑式头条
+     ========================================================================= */
+  .broadsheet-lead {
+    background: var(--paper-white);
+    border-bottom: 2px solid var(--ink-forest);
+    padding-block: clamp(2.4rem, 5.5vw, 4.4rem) clamp(2rem, 4vw, 3.2rem);
+  }
+  .lead-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--rule-gray);
+    margin-bottom: clamp(1.5rem, 3.5vw, 2.5rem);
+  }
+  .lead-kicker {
+    font-size: 0.78rem;
+    color: var(--ink-forest);
+    font-weight: 700;
+  }
+  .lead-date {
+    margin-left: auto;
+    font-size: 0.74rem;
+    color: var(--ink-subtle);
+  }
+  .lead-headline-block {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.72fr);
+    gap: 1.5rem 2.75rem;
+    align-items: end;
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.6rem);
+  }
+  .broadsheet-h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 900;
+    color: var(--ink-forest);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+  .h1-line-1 {
+    display: block;
+    font-size: clamp(2.35rem, 5.4vw, 4.7rem);
+    color: var(--ink-forest);
+  }
+  .h1-line-2 {
+    display: block;
+    font-size: clamp(3rem, 7.6vw, 6.4rem);
+    padding-left: clamp(0rem, 4.5vw, 4.2rem);
+    color: var(--ink-forest);
+  }
+  .h1-wine-dot {
+    font-style: normal;
+    color: var(--accent-wine);
+  }
+  .lead-side-annotation {
+    border-left: 2.5px solid var(--accent-wine);
+    padding-left: 1.1rem;
+    padding-bottom: 0.35rem;
+  }
+  .lead-footer-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.25fr);
+    gap: 1.25rem 2.5rem;
+    align-items: start;
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--rule-gray);
+  }
+  .lead-deck {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--ink-muted);
+    max-width: 52ch;
+  }
+  .editorial-entry-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem 1.4rem;
+  }
+  .entry-link-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    padding: 0.42rem 0;
+    border-bottom: 1px solid var(--rule-gray);
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--ink-forest);
+  }
+  .entry-link-item:hover {
+    color: var(--accent-wine);
+    border-bottom-color: var(--accent-wine);
+  }
+  .entry-num {
+    font-size: 0.74rem;
+    color: var(--accent-wine);
+  }
+
+  /* Section inline head */
+  .section-inline-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.75rem 1.5rem;
+    padding-bottom: 0.9rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1.5px solid var(--ink-forest);
+  }
+  .section-inline-head h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+  }
+  .section-sub {
+    margin: 0.3rem 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  /* =========================================================================
+     第三部分：报纸头版非对称多栏
+     ========================================================================= */
+  .frontpage-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr) minmax(240px, 0.85fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .fp-lead {
+    padding-right: 1.5rem;
+    border-right: 1px solid var(--rule-gray);
+  }
+  .fp-plate-visual {
+    background: var(--ink-forest);
+    color: var(--paper-white);
+    padding: 1.5rem 1.6rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 4px solid var(--accent-wine);
+    will-change: transform;
+  }
+  .fp-plate-meta {
+    font-size: 0.72rem;
+    color: #E2B3B7;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.85rem;
+  }
+  .fp-plate-quote {
+    color: var(--paper-white);
+    font-size: clamp(1.18rem, 1.8vw, 1.48rem);
+    line-height: 1.48;
+    margin-bottom: 1.15rem;
+  }
+  .fp-plate-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.2rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(242, 239, 231, 0.25);
+    font-size: 0.75rem;
+    color: rgba(242, 239, 231, 0.85);
+  }
+  .fp-secondary-col {
+    display: grid;
+    gap: 1.5rem;
+    padding-right: 1.5rem;
+    border-right: 1px solid var(--rule-gray);
+  }
+  .fp-secondary-item {
+    padding-bottom: 1.35rem;
+    border-bottom: 1px solid var(--rule-gray);
+  }
+  .fp-secondary-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .fp-cat {
+    font-size: 0.72rem;
+    color: var(--accent-wine);
+    font-weight: 700;
+  }
+  .fp-brief-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .fp-brief-list li {
+    border-bottom: 1px solid var(--rule-gray);
+  }
+  .fp-brief-list a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.78rem 0;
+  }
+  .fp-brief-list a span {
+    font-size: 0.7rem;
+    color: var(--accent-wine);
+    font-weight: 700;
+  }
+  .fp-brief-list a strong {
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  /* =========================================================================
+     第六部分：套餐研究响应式切换
+     ========================================================================= */
+  .pkg-mobile-list {
+    display: none;
+  }
+  .pkg-mobile-item {
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--rule-gray);
+  }
+
+  /* =========================================================================
+     第八部分：五端设备说明书式排版
+     ========================================================================= */
+  .manual-spec-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-top: 2px solid var(--ink-forest);
+    border-bottom: 1.5px solid var(--ink-forest);
+  }
+  .manual-col {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 1.05rem;
+    border-right: 1px solid var(--rule-gray);
+    background: var(--paper-white);
+  }
+  .manual-col:last-child {
+    border-right: none;
+  }
+  .manual-col:hover {
+    background: var(--paper-bone);
+  }
+  .manual-code {
+    font-size: 0.72rem;
+    color: var(--accent-wine);
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+  .manual-os {
+    margin: 0 0 0.85rem;
+    font-size: 1.22rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--rule-gray);
+  }
+  .manual-spec-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.84rem;
+  }
+  .manual-label {
+    font-size: 0.68rem;
+    color: var(--ink-subtle);
+  }
+  .manual-note {
+    margin: 0.2rem 0 1rem;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    line-height: 1.62;
+  }
+
+  /* =========================================================================
+     第九部分：独立出版物文章目录
+     ========================================================================= */
+  .publication-toc {
+    border-top: 2px solid var(--ink-forest);
+    background: var(--paper-white);
+  }
+  .pub-toc-row {
+    display: grid;
+    grid-template-columns: 44px 96px minmax(0, 1fr) 98px;
+    gap: 0.65rem 1.1rem;
+    align-items: baseline;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid var(--rule-gray);
+    color: var(--ink-forest);
+  }
+  .pub-toc-row:hover {
+    background: var(--accent-wine-tint);
+  }
+  .pub-toc-row:hover .pub-title {
+    color: var(--accent-wine);
+  }
+  .pub-idx {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--accent-wine);
+  }
+  .pub-cat {
+    font-size: 0.74rem;
+    color: var(--ink-subtle);
+  }
+  .pub-title {
+    margin: 0 0 0.2rem;
+    font-size: 1.12rem;
+  }
+  .pub-desc {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+  .pub-date {
+    font-size: 0.74rem;
+    color: var(--ink-subtle);
+    text-align: right;
+  }
+
+  /* =========================================================================
+     Responsive
+     ========================================================================= */
+  @media (max-width: 1120px) {
+    .frontpage-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .fp-lead {
+      grid-column: 1 / -1;
+      border-right: none;
+      padding-right: 0;
+      border-bottom: 1px solid var(--rule-gray);
+      padding-bottom: 1.5rem;
+    }
+    .manual-spec-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .manual-col {
+      border-bottom: 1px solid var(--rule-gray);
+    }
+  }
+  @media (max-width: 820px) {
+    .lead-headline-block,
+    .lead-footer-bar,
+    .frontpage-grid {
+      grid-template-columns: 1fr;
+    }
+    .h1-line-2 {
+      padding-left: 0;
+    }
+    .fp-secondary-col {
+      border-right: none;
+      padding-right: 0;
+      border-bottom: 1px solid var(--rule-gray);
+      padding-bottom: 1.25rem;
+    }
+    .pkg-desktop-wrap {
+      display: none;
+    }
+    .pkg-mobile-list {
+      display: block;
+      border-top: 2px solid var(--ink-forest);
+    }
+    .pub-toc-row {
+      grid-template-columns: 34px 1fr;
+    }
+    .pub-cat, .pub-date {
+      grid-column: 2;
+      text-align: left;
+    }
+  }
+  @media (max-width: 560px) {
+    .editorial-entry-links,
+    .manual-spec-grid {
+      grid-template-columns: 1fr;
+    }
+    .manual-col {
+      border-right: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  // Subtle editorial parallax on front-page lead plate (prefers-reduced-motion aware)
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const plate = document.querySelector('[data-parallax-el]');
+    if (!plate) return;
+    window.addEventListener(
+      'scroll',
+      () => {
+        const rect = plate.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          const offset = Math.max(-10, Math.min(10, (rect.top - 220) * -0.025));
+          plate.style.transform = `translateY(${offset.toFixed(1)}px)`;
+        }
+      },
+      { passive: true }
+    );
+  })();
+</script>

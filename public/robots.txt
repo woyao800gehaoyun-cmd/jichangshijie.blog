@@ -1,0 +1,14 @@
+# jichangshijie.blog — 机场世界 robots.txt
+User-agent: *
+Allow: /
+Disallow: /pagefind/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /pagefind/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /pagefind/
+
+Sitemap: https://jichangshijie.blog/sitemap.xml

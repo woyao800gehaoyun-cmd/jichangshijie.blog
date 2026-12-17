@@ -1,0 +1,39 @@
+---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import RankingShowcase from '../../components/Ranking/RankingShowcase.astro';
+---
+
+<AtlasLayout
+  title="2026–2027年机场排行榜：合作推广序列与客观单价榜单｜机场世界"
+  description="机场世界十维排行榜：覆盖综合推荐、便宜机场、性价比、稳定性评估、专线、AI、流媒体、月付、年付与不限时套餐，公开评价依据。"
+  canonicalPath="/ranking/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场排行榜', url: '/ranking/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>机场排行榜</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">RANKING</span>
+        <div>
+          <h1 class="plate-title">2026–2027年机场排行榜</h1>
+          <p class="plate-sub">公开排序依据，严格将「合作推广位置」与「客观折前资费 / 单价数据排名」分离呈现。</p>
+        </div>
+        <div class="plate-meta">10 RANKING DIMENSIONS</div>
+      </div>
+
+      <div class="answer-first-box">
+        <span class="af-label">TRANSPARENCY // 排行榜透明度原则</span>
+        <p>
+          本站绝不使用未经验证的测速、延迟或解锁分数计算排名，也不因资料缺失将品牌评为负面。点击下方 10 个维度标签即可切换查看对应的客观排序依据。
+        </p>
+      </div>
+
+      <RankingShowcase />
+    </div>
+  </section>
+</AtlasLayout>

@@ -1,0 +1,91 @@
+---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import { getAllPackages } from '../../data/airports/loader';
+
+const packages = getAllPackages();
+---
+
+<AtlasLayout
+  title="机场套餐数据库与每GB真实单价研究｜机场世界"
+  description="机场世界完整套餐数据账本：汇总全部已核验自有品牌的月付、年付与不限时套餐，支持按周期筛选与每GB折前单价对比。"
+  canonicalPath="/packages/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '套餐研究数据库', url: '/packages/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>套餐研究数据库</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">PACKAGES</span>
+        <div>
+          <h1 class="plate-title">机场套餐研究数据库</h1>
+          <p class="plate-sub">当前共收录 {packages.length} 档已核验折前套餐；如需计入节点倍率，可跳转使用真实单价计算器。</p>
+        </div>
+        <div class="plate-meta">TOTAL: {packages.length} PACKAGES</div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.25rem;" id="pkg-filter-bar">
+        <button type="button" class="atlas-btn atlas-btn-sm" data-pf="all">全部（{packages.length}）</button>
+        <button type="button" class="atlas-btn atlas-btn-sm atlas-btn-paper" data-pf="月付">仅看月付</button>
+        <button type="button" class="atlas-btn atlas-btn-sm atlas-btn-paper" data-pf="年付">仅看年付</button>
+        <button type="button" class="atlas-btn atlas-btn-sm atlas-btn-paper" data-pf="不限时">仅看不限时</button>
+        <a href="/tools/#tool-unit-price" class="atlas-btn atlas-btn-sm atlas-btn-blue" style="margin-left:auto;">打开倍率单价计算器 →</a>
+      </div>
+
+      <div class="atlas-table-wrap">
+        <table class="atlas-table" id="packages-full-table">
+          <thead>
+            <tr>
+              <th>品牌 / 套餐</th>
+              <th>计费周期</th>
+              <th>折前价格</th>
+              <th>流量配额</th>
+              <th>折前每 GB 单价</th>
+              <th>倍率</th>
+              <th>重置规则</th>
+              <th>优惠码</th>
+            </tr>
+          </thead>
+          <tbody>
+            {packages.map((p) => (
+              <tr data-billing={p.billing_type}>
+                <td>
+                  <a href={`/brands/${p.brandSlug}/`} style="font-weight:800;color:var(--atlas-ink);">
+                    {p.brandName} · {p.name}
+                  </a>
+                </td>
+                <td class="mono">{p.billing_type}</td>
+                <td class="mono" style="font-weight:700;color:var(--atlas-blue);">{p.price}</td>
+                <td class="mono">{p.traffic}</td>
+                <td class="mono" style="font-weight:800;">{p.unitPricePerGb ? `¥${p.unitPricePerGb.toFixed(3)}` : '待核验'}</td>
+                <td style="font-size:0.84rem;">{p.multiplier || '待核验'}</td>
+                <td style="font-size:0.84rem;color:var(--atlas-ink-muted);">{p.traffic_period}</td>
+                <td class="mono"><span class="badge-paper" style="padding:0.12rem 0.4rem;">{p.promoCode}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</AtlasLayout>
+
+<script is:inline>
+  (function () {
+    const btns = document.querySelectorAll('[data-pf]');
+    const rows = document.querySelectorAll('#packages-full-table tbody tr');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.getAttribute('data-pf');
+        btns.forEach((b) => b.classList.toggle('atlas-btn-paper', b !== btn));
+        rows.forEach((r) => {
+          r.style.display = f === 'all' || r.getAttribute('data-billing') === f ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>

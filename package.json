@@ -1,0 +1,24 @@
+{
+  "name": "jichangshijie-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "机场世界 jichangshijie.blog — 2026–2027年机场推荐与全球网络线路探索平台",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "check": "astro check",
+    "build": "astro build && node scripts/seo/generate-sitemap.mjs && npx pagefind --site dist --output-subdir pagefind",
+    "preview": "astro preview",
+    "audit:seo": "node scripts/audit/audit-site.mjs",
+    "indexnow": "node scripts/indexing/submit-indexnow.mjs",
+    "push": "node scripts/git/auto-push.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.7.10"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "pagefind": "^1.3.0",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,509 @@
+---
+import { getAllPackages } from '../../data/airports/loader';
+import { ROUTE_TYPES } from '../../data/protocols';
+
+const packages = getAllPackages();
+const pkgOptions = packages.map((p) => ({
+  id: p.id,
+  label: `${p.brandName} · ${p.name}（${p.price} / ${p.traffic}）`,
+  brandName: p.brandName,
+  name: p.name,
+  price: p.price,
+  priceNumeric: p.price_numeric,
+  billingType: p.billing_type,
+  traffic: p.traffic,
+  trafficGb: p.traffic_gb,
+  unitPrice: p.unitPricePerGb,
+  promoCode: p.promoCode,
+  period: p.traffic_period,
+}));
+---
+
+<div class="tools-grid">
+  <!-- TOOL 1: 真实单价计算器 -->
+  <section class="tool-card" id="tool-unit-price">
+    <div class="tool-head">
+      <span class="archive-badge">TOOL 01</span>
+      <h2 class="editorial-title">机场套餐真实单价计算器</h2>
+      <p>输入套餐总价、付款周期、每月流量与节点倍率，本地即时核算折合月费与倍率后的实际每 GB 成本。</p>
+    </div>
+    <div class="tool-body">
+      <div class="form-grid-2">
+        <label>
+          <span>套餐总价（元）</span>
+          <input type="number" id="calc-price" value="89" min="1" step="1" />
+        </label>
+        <label>
+          <span>付款周期（月）</span>
+          <select id="calc-months">
+            <option value="1">月付（1 个月）</option>
+            <option value="3">季付（3 个月）</option>
+            <option value="6">半年付（6 个月）</option>
+            <option value="12" selected>年付（12 个月）</option>
+          </select>
+        </label>
+        <label>
+          <span>每月流量配额（GB）</span>
+          <input type="number" id="calc-gb" value="50" min="1" step="10" />
+        </label>
+        <label>
+          <span>常用节点倍率（x）</span>
+          <input type="number" id="calc-mult" value="1" min="0.1" max="10" step="0.1" />
+        </label>
+      </div>
+      <div class="tool-output-grid mono">
+        <div class="out-box"><span>折合每月价格</span><strong id="out-monthly">¥7.42</strong></div>
+        <div class="out-box"><span>名义每 GB 单价</span><strong id="out-nominal">¥0.148</strong></div>
+        <div class="out-box highlight"><span>倍率后实际每 GB</span><strong id="out-effective">¥0.148</strong></div>
+        <div class="out-box"><span>实际可用流量</span><strong id="out-usable">50.0 GB</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOL 2: 每月流量估算器 -->
+  <section class="tool-card" id="tool-traffic-est">
+    <div class="tool-head">
+      <span class="archive-badge">TOOL 02</span>
+      <h2 class="editorial-title">每月流量估算器</h2>
+      <p>按日常使用习惯估算月度代理流量需求（估算值基于行业常规码率假设，非实测数据）。</p>
+    </div>
+    <div class="tool-body">
+      <div class="form-grid-3">
+        <label><span>网页/办公（小时/天）</span><input type="number" id="est-web" value="3" min="0" max="24" step="0.5" /></label>
+        <label><span>AI 工具（小时/天）</span><input type="number" id="est-ai" value="2" min="0" max="24" step="0.5" /></label>
+        <label><span>1080P 视频（小时/天）</span><input type="number" id="est-hd" value="1" min="0" max="24" step="0.5" /></label>
+        <label><span>4K 视频（小时/天）</span><input type="number" id="est-4k" value="0" min="0" max="24" step="0.5" /></label>
+        <label><span>视频会议（小时/天）</span><input type="number" id="est-meet" value="0.5" min="0" max="24" step="0.5" /></label>
+        <label><span>同时使用人数</span><input type="number" id="est-users" value="1" min="1" max="10" step="1" /></label>
+      </div>
+      <div class="tool-output-grid mono" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+        <div class="out-box highlight"><span>预计每月总流量</span><strong id="est-total">112.5 GB / 月</strong></div>
+        <div class="out-box"><span>建议选购流量档位</span><strong id="est-tier">120G – 200G / 月</strong></div>
+      </div>
+      <p class="mono" style="font-size:0.74rem;color:var(--atlas-ink-muted);margin:0.75rem 0 0;">
+        * 估算假设：网页约 0.12 GB/h、AI 对话与代码同步约 0.08 GB/h、1080P 视频约 2.2 GB/h、4K 视频约 7.0 GB/h、视频会议约 1.0 GB/h，按每月 30 天并乘以使用人数计算，仅作选型参考。
+      </p>
+    </div>
+  </section>
+
+  <!-- TOOL 3: 套餐对比器 -->
+  <section class="tool-card tool-wide" id="tool-compare">
+    <div class="tool-head">
+      <span class="archive-badge badge-blue">TOOL 03</span>
+      <h2 class="editorial-title">已核验套餐横向对比器</h2>
+      <p>直接读取本站 JSON 品牌数据库中的全部已核验套餐，任选 3 档同屏对比折前总价、流量、每 GB 单价与优惠码。</p>
+    </div>
+    <div class="tool-body">
+      <div class="form-grid-3" style="margin-bottom:1rem;">
+        <label>
+          <span>对比套餐 A</span>
+          <select id="cmp-a">
+            {pkgOptions.map((o, i) => <option value={o.id} selected={i === 0}>{o.label}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>对比套餐 B</span>
+          <select id="cmp-b">
+            {pkgOptions.map((o, i) => <option value={o.id} selected={i === 2}>{o.label}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>对比套餐 C</span>
+          <select id="cmp-c">
+            {pkgOptions.map((o, i) => <option value={o.id} selected={i === 9}>{o.label}</option>)}
+          </select>
+        </label>
+      </div>
+      <div class="atlas-table-wrap">
+        <table class="atlas-table" id="cmp-result-table">
+          <thead>
+            <tr>
+              <th>比较项</th>
+              <th id="cmp-th-a">套餐 A</th>
+              <th id="cmp-th-b">套餐 B</th>
+              <th id="cmp-th-c">套餐 C</th>
+            </tr>
+          </thead>
+          <tbody id="cmp-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOL 4: 客户端选择助手 -->
+  <section class="tool-card" id="tool-client-helper">
+    <div class="tool-head">
+      <span class="archive-badge">TOOL 04</span>
+      <h2 class="editorial-title">客户端选择助手</h2>
+      <p>根据您的操作系统与机场提供的订阅格式，匹配兼容性最好的客户端组合。</p>
+    </div>
+    <div class="tool-body">
+      <div class="form-grid-2">
+        <label>
+          <span>您的设备系统</span>
+          <select id="ch-os">
+            <option value="Windows">Windows</option>
+            <option value="macOS">macOS (Mac)</option>
+            <option value="iOS">iOS (iPhone / iPad)</option>
+            <option value="Android">Android</option>
+            <option value="Linux">Linux</option>
+          </select>
+        </label>
+        <label>
+          <span>订阅格式偏好</span>
+          <select id="ch-fmt">
+            <option value="clash">Clash / mihomo YAML（最通用）</option>
+            <option value="base64">通用 Base64 / V2Ray</option>
+            <option value="singbox">sing-box JSON</option>
+          </select>
+        </label>
+      </div>
+      <div id="ch-output" class="helper-result-box"></div>
+    </div>
+  </section>
+
+  <!-- TOOL 6: 流量单位与倍率换算 -->
+  <section class="tool-card" id="tool-unit-conv">
+    <div class="tool-head">
+      <span class="archive-badge">TOOL 06</span>
+      <h2 class="editorial-title">流量单位与带宽换算器</h2>
+      <p>快速换算 GB / TB / MB，以及 Mbps 宽带速率与实际 MB/s 下载速率。</p>
+    </div>
+    <div class="tool-body">
+      <div class="form-grid-2">
+        <label>
+          <span>流量数值（GB）</span>
+          <input type="number" id="conv-gb" value="100" min="0" step="10" />
+        </label>
+        <label>
+          <span>宽带速率（Mbps）</span>
+          <input type="number" id="conv-mbps" value="300" min="1" step="50" />
+        </label>
+      </div>
+      <div class="tool-output-grid mono" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+        <div class="out-box"><span>折合 TB / MB</span><strong id="conv-tb-out">0.098 TB / 102,400 MB</strong></div>
+        <div class="out-box highlight"><span>理论下载上限</span><strong id="conv-mbs-out">37.50 MB/s</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOL 5: 机场线路知识图谱 -->
+  <section class="tool-card tool-wide" id="tool-route-graph">
+    <div class="tool-head">
+      <span class="archive-badge badge-vermilion">TOOL 05</span>
+      <h2 class="editorial-title">机场线路知识图谱（交互式拓扑对比）</h2>
+      <p>点击任意线路节点，查看直连、中转、多线 BGP、IPLC 与 IEPL 的底层路径差异、成本层级与注意事项。</p>
+    </div>
+    <div class="tool-body">
+      <div class="route-graph-nodes" role="tablist" aria-label="线路类型切换">
+        {ROUTE_TYPES.map((rt, idx) => (
+          <button
+            type="button"
+            class={`route-node-btn ${idx === 0 ? 'active' : ''}`}
+            data-rg-id={rt.id}
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+          >
+            <span class="mono" style="font-size:0.72rem;display:block;opacity:0.75;">NODE 0{idx + 1}</span>
+            <strong>{rt.name}</strong>
+          </button>
+        ))}
+      </div>
+      {ROUTE_TYPES.map((rt, idx) => (
+        <div class={`route-graph-detail ${idx === 0 ? 'active' : ''}`} data-rg-panel={rt.id}>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:0.9rem;">
+            <div class="out-box"><span>网络层级</span><strong>{rt.layer}</strong></div>
+            <div class="out-box"><span>成本层级</span><strong>{rt.costLevel}</strong></div>
+            <div class="out-box highlight"><span>晚高峰表现特征</span><strong>{rt.peakStability}</strong></div>
+          </div>
+          <p style="margin:0 0 0.5rem;"><strong>工作机制：</strong>{rt.mechanism}</p>
+          <p style="margin:0 0 0.9rem;color:var(--atlas-ink-muted);"><strong>核验与避坑提示：</strong>{rt.caveats}</p>
+          <a href={rt.guideSlug} class="atlas-btn atlas-btn-sm atlas-btn-blue">阅读 {rt.name} 深度指南 →</a>
+        </div>
+      ))}
+    </div>
+  </section>
+</div>
+
+<script type="application/json" id="atlas-pkg-data" set:html={JSON.stringify(pkgOptions)}></script>
+
+<style>
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+  .tool-wide {
+    grid-column: 1 / -1;
+  }
+  .tool-card {
+    border: 1px solid var(--rule-gray);
+    border-top: 2.5px solid var(--ink-forest);
+    background: var(--paper-white);
+    display: flex;
+    flex-direction: column;
+  }
+  .tool-head {
+    padding: 1.2rem 1.35rem 1rem;
+    border-bottom: 1px solid var(--rule-gray);
+    background: var(--paper-bone);
+  }
+  .tool-head h2 {
+    margin: 0.45rem 0 0.35rem;
+    font-size: 1.35rem;
+  }
+  .tool-head p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--atlas-ink-muted);
+  }
+  .tool-body {
+    padding: 1.25rem 1.35rem 1.4rem;
+    flex: 1;
+  }
+  .form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+  .form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+  .tool-body label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .tool-body input, .tool-body select {
+    padding: 0.58rem 0.7rem;
+    border: 2px solid var(--atlas-ink);
+    background: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--atlas-ink);
+    width: 100%;
+  }
+  .tool-output-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+  .out-box {
+    border: 1.5px solid var(--atlas-ink);
+    background: #fff;
+    padding: 0.7rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .out-box.highlight {
+    background: var(--atlas-lemon);
+  }
+  .out-box span {
+    font-size: 0.72rem;
+    color: var(--atlas-ink-muted);
+  }
+  .out-box strong {
+    font-size: 1rem;
+    color: var(--atlas-ink);
+  }
+  .helper-result-box {
+    border: 2px solid var(--atlas-ink);
+    background: #fff;
+    padding: 0.95rem 1rem;
+    font-size: 0.9rem;
+  }
+  .route-graph-nodes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1.15rem;
+  }
+  .route-node-btn {
+    padding: 0.75rem 0.7rem;
+    border: 2px solid var(--atlas-ink);
+    background: var(--atlas-paper-deep);
+    color: var(--atlas-ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  .route-node-btn.active, .route-node-btn:hover {
+    background: var(--atlas-blue);
+    color: var(--atlas-lemon);
+  }
+  .route-graph-detail {
+    display: none;
+    border: 2px solid var(--atlas-ink);
+    background: #fff;
+    padding: 1.1rem;
+  }
+  .route-graph-detail.active {
+    display: block;
+  }
+  @media (max-width: 960px) {
+    .tools-grid { grid-template-columns: 1fr; }
+    .route-graph-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tool-output-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+    .route-graph-nodes { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    // Tool 1: Unit price calculator
+    const pEl = document.getElementById('calc-price');
+    const mEl = document.getElementById('calc-months');
+    const gEl = document.getElementById('calc-gb');
+    const xEl = document.getElementById('calc-mult');
+    function calcUnit() {
+      const price = Math.max(0.01, Number(pEl?.value || 0));
+      const months = Math.max(1, Number(mEl?.value || 1));
+      const gb = Math.max(1, Number(gEl?.value || 1));
+      const mult = Math.max(0.1, Number(xEl?.value || 1));
+      const monthly = price / months;
+      const nominal = monthly / gb;
+      const usable = gb / mult;
+      const effective = monthly / usable;
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('out-monthly', '¥' + monthly.toFixed(2));
+      set('out-nominal', '¥' + nominal.toFixed(3));
+      set('out-effective', '¥' + effective.toFixed(3));
+      set('out-usable', usable.toFixed(1) + ' GB');
+    }
+    [pEl, mEl, gEl, xEl].forEach((el) => el?.addEventListener('input', calcUnit));
+    calcUnit();
+
+    // Tool 2: Traffic estimator
+    const ids = ['est-web', 'est-ai', 'est-hd', 'est-4k', 'est-meet', 'est-users'];
+    function calcTraffic() {
+      const web = Number(document.getElementById('est-web')?.value || 0);
+      const ai = Number(document.getElementById('est-ai')?.value || 0);
+      const hd = Number(document.getElementById('est-hd')?.value || 0);
+      const k4 = Number(document.getElementById('est-4k')?.value || 0);
+      const meet = Number(document.getElementById('est-meet')?.value || 0);
+      const users = Math.max(1, Number(document.getElementById('est-users')?.value || 1));
+      const daily = web * 0.12 + ai * 0.08 + hd * 2.2 + k4 * 7.0 + meet * 1.0;
+      const monthly = daily * 30 * users;
+      let tier = '50G – 60G / 月（或年付小包）';
+      if (monthly > 550) tier = '1T – 1.2T / 月（旗舰大流量档）';
+      else if (monthly > 260) tier = '300G – 600G / 月（中高配档）';
+      else if (monthly > 120) tier = '150G – 260G / 月（主流主力档）';
+      else if (monthly > 60) tier = '100G – 150G / 月（标准月付档）';
+      const tEl = document.getElementById('est-total');
+      const rEl = document.getElementById('est-tier');
+      if (tEl) tEl.textContent = monthly.toFixed(1) + ' GB / 月';
+      if (rEl) rEl.textContent = tier;
+    }
+    ids.forEach((id) => document.getElementById(id)?.addEventListener('input', calcTraffic));
+    calcTraffic();
+
+    // Tool 3: Package comparator
+    const pkgRaw = document.getElementById('atlas-pkg-data')?.textContent;
+    const pkgs = pkgRaw ? JSON.parse(pkgRaw) : [];
+    const byId = new Map(pkgs.map((p) => [p.id, p]));
+    function renderCmp() {
+      const a = byId.get(document.getElementById('cmp-a')?.value);
+      const b = byId.get(document.getElementById('cmp-b')?.value);
+      const c = byId.get(document.getElementById('cmp-c')?.value);
+      if (!a || !b || !c) return;
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('cmp-th-a', `${a.brandName} · ${a.name}`);
+      set('cmp-th-b', `${b.brandName} · ${b.name}`);
+      set('cmp-th-c', `${c.brandName} · ${c.name}`);
+      const rows = [
+        ['折前价格', a.price, b.price, c.price],
+        ['计费周期', a.billingType, b.billingType, c.billingType],
+        ['流量配额', a.traffic, b.traffic, c.traffic],
+        ['折前每 GB 单价', a.unitPrice ? `¥${a.unitPrice.toFixed(3)}` : '待核验', b.unitPrice ? `¥${b.unitPrice.toFixed(3)}` : '待核验', c.unitPrice ? `¥${c.unitPrice.toFixed(3)}` : '待核验'],
+        ['重置规则', a.period, b.period, c.period],
+        ['官方优惠码', a.promoCode, b.promoCode, c.promoCode],
+      ];
+      const tbody = document.getElementById('cmp-tbody');
+      if (tbody) {
+        tbody.innerHTML = rows
+          .map((r) => `<tr><td><strong>${r[0]}</strong></td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td><td class="mono">${r[3]}</td></tr>`)
+          .join('');
+      }
+    }
+    ['cmp-a', 'cmp-b', 'cmp-c'].forEach((id) => document.getElementById(id)?.addEventListener('change', renderCmp));
+    renderCmp();
+
+    // Tool 4: Client helper
+    const clientMatrix = {
+      Windows: {
+        clash: '首选 Clash Verge Rev（mihomo 内核，开源免费、支持 TUN 与规则覆写）；备选 FlClash。',
+        base64: '首选 v2rayN（支持 Xray-core / sing-box 双内核切换，日志排错直观）。',
+        singbox: '首选 Hiddify 或 v2rayN（切换至 sing-box 内核），适合原生 JSON 规则集。',
+      },
+      macOS: {
+        clash: '首选 Clash Verge Rev（免费开源）或 Stash（原生 macOS 界面，直接兼容 Clash YAML）。',
+        base64: '首选 Hiddify 或 v2rayN macOS 版，亦可借助本地安全转换导入 Clash 客户端。',
+        singbox: '首选 SFM（sing-box for macOS）或 Hiddify，内存占用极低。',
+      },
+      iOS: {
+        clash: '首选 Stash（直接导入 Clash YAML 无需转换）或 Shadowrocket（兼容性极强）。',
+        base64: '首选 Shadowrocket（小火箭），扫码或复制链接即可快速导入。',
+        singbox: '首选 SFI（sing-box for iOS）或 Hiddify iOS 客户端。',
+      },
+      Android: {
+        clash: '首选 FlClash 或 Clash Meta for Android（原生 mihomo 内核，支持分应用代理）。',
+        base64: '首选 v2rayNG（轻量省电，兼容 Xray/VLESS/Reality）。',
+        singbox: '首选 SFA（sing-box for Android）或 Hiddify Android 版。',
+      },
+      Linux: {
+        clash: '桌面环境推荐 Clash Verge Rev；服务器/命令行推荐直接运行 mihomo 核心。',
+        base64: '推荐 v2rayN Linux 版或命令行 Xray-core。',
+        singbox: '强烈推荐原生 sing-box 二进制 + systemd 服务，性能与规则集管理最佳。',
+      },
+    };
+    function updateClientHelper() {
+      const os = document.getElementById('ch-os')?.value || 'Windows';
+      const fmt = document.getElementById('ch-fmt')?.value || 'clash';
+      const box = document.getElementById('ch-output');
+      if (box) {
+        box.innerHTML = `<strong style="color:var(--atlas-blue);">[${os} · ${fmt.toUpperCase()}] 推荐组合：</strong><div style="margin-top:0.35rem;">${clientMatrix[os][fmt]}</div>`;
+      }
+    }
+    ['ch-os', 'ch-fmt'].forEach((id) => document.getElementById(id)?.addEventListener('change', updateClientHelper));
+    updateClientHelper();
+
+    // Tool 6: Unit converter
+    function updateConv() {
+      const gb = Math.max(0, Number(document.getElementById('conv-gb')?.value || 0));
+      const mbps = Math.max(0, Number(document.getElementById('conv-mbps')?.value || 0));
+      const tb = gb / 1024;
+      const mb = gb * 1024;
+      const mbs = mbps / 8;
+      const out1 = document.getElementById('conv-tb-out');
+      const out2 = document.getElementById('conv-mbs-out');
+      if (out1) out1.textContent = `${tb.toFixed(3)} TB / ${Math.round(mb).toLocaleString()} MB`;
+      if (out2) out2.textContent = `${mbs.toFixed(2)} MB/s`;
+    }
+    ['conv-gb', 'conv-mbps'].forEach((id) => document.getElementById(id)?.addEventListener('input', updateConv));
+    updateConv();
+
+    // Tool 5: Route knowledge graph tabs
+    const rgBtns = document.querySelectorAll('[data-rg-id]');
+    const rgPanels = document.querySelectorAll('[data-rg-panel]');
+    rgBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-rg-id');
+        rgBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        rgPanels.forEach((p) => p.classList.toggle('active', p.getAttribute('data-rg-panel') === id));
+      });
+    });
+  })();
+</script>

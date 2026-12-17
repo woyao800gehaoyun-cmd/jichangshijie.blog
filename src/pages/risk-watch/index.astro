@@ -1,0 +1,73 @@
+---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import { VERIFIED_RISK_INCIDENTS } from '../../data/riskWatch';
+import { getAllAirports } from '../../data/airports/loader';
+import { SITE } from '../../data/site';
+
+const airports = getAllAirports();
+---
+
+<AtlasLayout
+  title="机场风险观察站：核验状态、异常事件档案与跑路识别标准｜机场世界"
+  description="机场世界风险观察站：坚持无证据不编造预警原则，记录经核验的异常事件、全站品牌核验状态与跑路风险识别标准。"
+  canonicalPath="/risk-watch/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '风险观察站', url: '/risk-watch/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>风险观察站</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num" style="background:var(--atlas-vermilion);color:#fff;">RISK WATCH</span>
+        <div>
+          <h1 class="plate-title">机场风险观察站</h1>
+          <p class="plate-sub">严格基于真实可核验事实记录异常状态；没有真实异常事件时明确展示暂无记录，绝不虚构跑路预警。</p>
+        </div>
+        <div class="plate-meta">LAST AUDIT: {SITE.updatedAt}</div>
+      </div>
+
+      <div class="answer-first-box">
+        <span class="af-label">CURRENT STATUS // 当前核验结论</span>
+        <p>
+          截至 {SITE.updatedAt}，本站已核验记录的异常/跑路事件数量为 <strong>{VERIFIED_RISK_INCIDENTS.length} 条（暂无已核验异常事件）</strong>。常规防风险仍建议优先采用“按月续费试水 + 备选不限时包”策略，切勿把全部预算投入单一长周期账单。
+        </p>
+      </div>
+
+      <h2 class="editorial-title" style="font-size:1.45rem;margin:2rem 0 1rem;">已收录自有品牌核验状态一览</h2>
+      <div class="atlas-table-wrap" style="margin-bottom:2rem;">
+        <table class="atlas-table">
+          <thead>
+            <tr>
+              <th>档案编号</th>
+              <th>品牌名称</th>
+              <th>核验状态</th>
+              <th>最近复核日期</th>
+              <th>风险状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            {airports.map((b) => (
+              <tr>
+                <td class="mono">{b.archive_code}</td>
+                <td><a href={`/brands/${b.slug}/`} style="font-weight:800;color:var(--atlas-ink);">{b.name}</a></td>
+                <td style="font-size:0.86rem;">{b.verification_status}</td>
+                <td class="mono">{b.last_verified}</td>
+                <td class="mono" style="color:var(--atlas-blue);font-weight:700;">暂无已核验异常</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <a href="/guides/airport-runaway-risk/" class="atlas-btn">阅读跑路风险识别指南</a>
+        <a href="/guides/free-airport-risk-guide/" class="atlas-btn atlas-btn-paper">免费机场风险指南</a>
+        <a href="/corrections/" class="atlas-btn atlas-btn-paper">提交异常线索与纠错</a>
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

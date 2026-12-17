@@ -1,0 +1,28 @@
+---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+---
+
+<AtlasLayout
+  title="使用条款｜机场世界"
+  description="访问与使用机场世界（jichangshijie.blog）信息档案、原创指南与本地工具的合规使用条款。"
+  canonicalPath="/terms/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '使用条款', url: '/terms/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航"><a href="/">首页</a><span>/</span><span>使用条款</span></nav>
+      <div class="plate-header"><span class="plate-num">TERMS</span><div><h1 class="plate-title">使用条款</h1></div></div>
+      <div class="article-prose">
+        <p>访问机场世界（jichangshijie.blog）即表示您同意遵守以下条款：</p>
+        <ul>
+          <li>本站发布的原创指南、图表、地图交互与数据整理归机场世界所有，未经许可禁止整站镜像或商业搬运。</li>
+          <li>请严格遵守您所在国家及地区的法律法规，合法合规使用网络技术与代理客户端。</li>
+          <li>第三方服务商的资费、套餐条款、线路与退款规则可能随时调整，请以下单前目标官网实时页面为准。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

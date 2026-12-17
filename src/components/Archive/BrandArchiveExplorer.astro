@@ -1,0 +1,445 @@
+---
+import {
+  getAllAirports,
+  getLowestMonthlyPrice,
+  getLowestUnitPrice,
+  getDataCompletenessScore,
+} from '../../data/airports/loader';
+
+const airports = getAllAirports();
+---
+
+<div class="archive-explorer" id="brand-archive-explorer">
+  <div class="archive-controls">
+    <div class="archive-search-box">
+      <label for="archive-filter-input" class="sr-only">搜索机场品牌档案</label>
+      <input
+        type="search"
+        id="archive-filter-input"
+        placeholder="检索档案：品牌名、计费方式、优惠码或关键词（如：不限时、年付、IPLC、GNT80）"
+      />
+    </div>
+    <div class="archive-filter-pills" role="group" aria-label="按计费形态筛选">
+      <button type="button" class="filter-pill active" data-billing-filter="all">全部档案（{airports.length}）</button>
+      <button type="button" class="filter-pill" data-billing-filter="年付">含年付小包</button>
+      <button type="button" class="filter-pill" data-billing-filter="不限时">含不限时包</button>
+      <button type="button" class="filter-pill" data-billing-filter="月付">支持月付</button>
+    </div>
+  </div>
+
+  <!-- 纵向档案行式列表（非六宫格、无科技卡片阴影） -->
+  <div class="archive-ledger-list" id="archive-ledger-list">
+    <div class="archive-ledger-head mono">
+      <span>档案号</span>
+      <span>品牌名称与定位</span>
+      <span>资费与单价摘要</span>
+      <span>操作与核验</span>
+    </div>
+
+    {airports.map((brand) => {
+      const minMonthly = getLowestMonthlyPrice(brand);
+      const minUnit = getLowestUnitPrice(brand);
+      const completeness = getDataCompletenessScore(brand);
+      const searchBlob = [
+        brand.name,
+        brand.archive_code,
+        brand.tagline,
+        brand.pricing,
+        brand.promo_code,
+        brand.billing_type.join(' '),
+        brand.route_type.join(' '),
+        brand.ip_type.join(' '),
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      return (
+        <article
+          class="archive-row"
+          data-brand-slug={brand.slug}
+          data-brand-name={brand.name}
+          data-billing={brand.billing_type.join(',')}
+          data-search={searchBlob}
+        >
+          <div class="archive-row-main">
+            <div class="archive-code-col mono">
+              <span class="archive-serial">{brand.archive_code}</span>
+              <span class="archive-completeness">完整度 {completeness}%</span>
+            </div>
+
+            <div class="archive-name-col">
+              <div style="display:flex;align-items:baseline;gap:0.65rem;flex-wrap:wrap;">
+                <h3 class="serif-title" style="margin:0;font-size:1.38rem;">
+                  <a href={`/brands/${brand.slug}/`}>{brand.name}</a>
+                </h3>
+                <span class="mono" style="font-size:0.72rem;color:var(--accent-wine);font-weight:700;">
+                  {brand.promotion_status}
+                </span>
+              </div>
+              <p style="margin:0.3rem 0 0;font-size:0.88rem;color:var(--ink-muted);">{brand.tagline}</p>
+            </div>
+
+            <div class="archive-summary-col mono">
+              <div>
+                <span class="sum-k">月付起步</span>
+                <strong>{minMonthly ? `¥${minMonthly}` : '待核验'}</strong>
+              </div>
+              <div>
+                <span class="sum-k">最低折前/GB</span>
+                <strong>{minUnit ? `¥${minUnit.toFixed(3)}` : '待核验'}</strong>
+              </div>
+              <div>
+                <span class="sum-k">官方优惠码</span>
+                <strong style="color:var(--accent-wine);">{brand.promo_code}</strong>
+              </div>
+            </div>
+
+            <div class="archive-actions-col">
+              <button
+                type="button"
+                class="ledger-action-btn toggle-pkg-btn"
+                aria-expanded="false"
+                data-toggle-pkg={brand.slug}
+              >
+                展开 {brand.packages.length} 档套餐
+              </button>
+              <button
+                type="button"
+                class="ledger-action-btn compare-pick-btn"
+                data-compare-slug={brand.slug}
+                data-compare-name={brand.name}
+                data-compare-pricing={brand.pricing}
+                data-compare-billing={brand.billing_type.join(' / ')}
+                data-compare-unit={minUnit ? `${minUnit.toFixed(3)} 元/GB` : '待核验'}
+                data-compare-promo={brand.promo_code}
+              >
+                ＋ 对比
+              </button>
+              <a href={`/brands/${brand.slug}/`} class="editorial-link" style="font-size:0.84rem;">
+                详档 →
+              </a>
+            </div>
+          </div>
+
+          <div class="archive-pkg-drawer" id={`pkg-drawer-${brand.slug}`} hidden>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.8rem;">
+              <span class="mono" style="font-size:0.76rem;color:var(--ink-muted);">
+                核验说明：{brand.verification_status}
+              </span>
+              <a
+                href={brand.register_url}
+                target="_blank"
+                rel="sponsored noopener noreferrer nofollow"
+                class="atlas-btn atlas-btn-sm atlas-btn-blue"
+              >
+                前往 {brand.name} 官网（码 {brand.promo_code}）↗
+              </a>
+            </div>
+            <div class="atlas-table-wrap">
+              <table class="atlas-table">
+                <thead>
+                  <tr>
+                    <th>套餐名称</th>
+                    <th>周期</th>
+                    <th>折前价格</th>
+                    <th>流量配额</th>
+                    <th>重置与倍率</th>
+                    <th>档案备注</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {brand.packages.map((pkg) => (
+                    <tr>
+                      <td><strong>{pkg.name}</strong></td>
+                      <td class="mono">{pkg.billing_type}</td>
+                      <td class="mono" style="font-weight:700;color:var(--accent-wine);">{pkg.price}</td>
+                      <td class="mono">{pkg.traffic}</td>
+                      <td style="font-size:0.82rem;">{pkg.traffic_period} · {pkg.multiplier || '待核验'}</td>
+                      <td style="font-size:0.82rem;color:var(--ink-muted);">{pkg.notes}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <!-- Live Comparison Tray -->
+  <div class="compare-tray" id="archive-compare-tray" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+      <strong class="mono" style="font-size:0.82rem;color:var(--paper-white);">
+        ARCHIVE COMPARE // 已选横向对比档案（<span id="compare-count">0</span>/4）
+      </strong>
+      <div style="display:flex;gap:0.5rem;">
+        <a href="/tools/#tool-compare" class="atlas-btn atlas-btn-sm atlas-btn-blue">打开套餐对比器</a>
+        <button type="button" id="compare-clear-btn" class="atlas-btn atlas-btn-sm atlas-btn-paper">清空</button>
+      </div>
+    </div>
+    <div id="compare-tray-grid" class="compare-tray-grid"></div>
+  </div>
+</div>
+
+<style>
+  .archive-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.35rem;
+  }
+  .archive-search-box {
+    flex: 1 1 320px;
+  }
+  .archive-search-box input {
+    width: 100%;
+    padding: 0.62rem 0.85rem;
+    border: 1px solid var(--ink-forest);
+    background: var(--paper-white);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    color: var(--ink-forest);
+  }
+  .archive-filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .filter-pill {
+    padding: 0.44rem 0.8rem;
+    border: 1px solid var(--rule-gray);
+    background: var(--paper-white);
+    color: var(--ink-forest);
+    font-weight: 600;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .filter-pill.active, .filter-pill:hover {
+    background: var(--ink-forest);
+    border-color: var(--ink-forest);
+    color: var(--paper-white);
+  }
+  .archive-ledger-list {
+    border-top: 2px solid var(--ink-forest);
+    border-bottom: 1.5px solid var(--ink-forest);
+    background: var(--paper-white);
+  }
+  .archive-ledger-head {
+    display: grid;
+    grid-template-columns: 112px minmax(240px, 1.4fr) minmax(240px, 1fr) 235px;
+    gap: 1rem;
+    padding: 0.62rem 1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-subtle);
+    border-bottom: 1px solid var(--ink-forest);
+    background: var(--paper-bone);
+  }
+  .archive-row {
+    border-bottom: 1px solid var(--rule-gray);
+    transition: background-color 0.16s ease;
+  }
+  .archive-row:last-child {
+    border-bottom: none;
+  }
+  .archive-row:hover {
+    background: rgba(158, 48, 58, 0.03);
+  }
+  .archive-row-main {
+    display: grid;
+    grid-template-columns: 112px minmax(240px, 1.4fr) minmax(240px, 1fr) 235px;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1rem;
+  }
+  .archive-code-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .archive-serial {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--accent-wine);
+  }
+  .archive-completeness {
+    font-size: 0.7rem;
+    color: var(--ink-subtle);
+  }
+  .archive-summary-col {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    border-left: 1px solid var(--rule-gray);
+    padding-left: 1rem;
+  }
+  .archive-summary-col > div {
+    display: flex;
+    flex-direction: column;
+  }
+  .sum-k {
+    font-size: 0.68rem;
+    color: var(--ink-subtle);
+  }
+  .archive-actions-col {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.55rem;
+  }
+  .ledger-action-btn {
+    padding: 0.34rem 0.65rem;
+    border: 1px solid var(--rule-gray);
+    background: var(--paper-bone);
+    color: var(--ink-forest);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ledger-action-btn:hover,
+  .ledger-action-btn.is-picked {
+    border-color: var(--accent-wine);
+    background: var(--accent-wine);
+    color: var(--paper-white);
+  }
+  .archive-pkg-drawer {
+    border-top: 1px dashed var(--rule-gray);
+    background: var(--paper-bone);
+    padding: 1.1rem 1rem 1.25rem;
+  }
+  .compare-tray {
+    margin-top: 1.25rem;
+    padding: 1.1rem 1.2rem;
+    background: var(--ink-forest);
+    color: var(--paper-white);
+    border-top: 3px solid var(--accent-wine);
+  }
+  .compare-tray-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.75rem;
+  }
+  @media (max-width: 1020px) {
+    .archive-ledger-head {
+      display: none;
+    }
+    .archive-row-main {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    .archive-summary-col {
+      border-left: none;
+      border-top: 1px solid var(--rule-gray);
+      padding-left: 0;
+      padding-top: 0.65rem;
+    }
+    .archive-actions-col {
+      justify-content: flex-start;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const root = document.getElementById('brand-archive-explorer');
+    if (!root) return;
+
+    const searchInput = root.querySelector('#archive-filter-input');
+    const filterBtns = root.querySelectorAll('[data-billing-filter]');
+    const rows = root.querySelectorAll('.archive-row');
+    let activeBilling = 'all';
+
+    function applyFilter() {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      rows.forEach((row) => {
+        const billing = row.getAttribute('data-billing') || '';
+        const blob = row.getAttribute('data-search') || '';
+        const matchBilling = activeBilling === 'all' || billing.includes(activeBilling);
+        const matchQuery = !q || blob.includes(q);
+        row.style.display = matchBilling && matchQuery ? '' : 'none';
+      });
+    }
+
+    searchInput?.addEventListener('input', applyFilter);
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeBilling = btn.getAttribute('data-billing-filter') || 'all';
+        applyFilter();
+      });
+    });
+
+    root.querySelectorAll('[data-toggle-pkg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.getAttribute('data-toggle-pkg');
+        const drawer = root.querySelector(`#pkg-drawer-${slug}`);
+        if (!drawer) return;
+        const nextHidden = !drawer.hidden;
+        drawer.hidden = nextHidden;
+        btn.setAttribute('aria-expanded', String(!nextHidden));
+      });
+    });
+
+    const picked = new Map();
+    const tray = root.querySelector('#archive-compare-tray');
+    const trayGrid = root.querySelector('#compare-tray-grid');
+    const countEl = root.querySelector('#compare-count');
+
+    function renderTray() {
+      if (!tray || !trayGrid || !countEl) return;
+      countEl.textContent = String(picked.size);
+      tray.hidden = picked.size === 0;
+      trayGrid.innerHTML = [...picked.values()]
+        .map(
+          (item) => `
+          <div style="border:1px solid rgba(242,239,231,0.28);padding:0.75rem;background:rgba(255,255,255,0.04);">
+            <div style="font-family:var(--font-serif);font-weight:700;color:#FCFBF7;margin-bottom:0.2rem;">${item.name}</div>
+            <div style="font-size:0.8rem;color:rgba(242,239,231,0.85);">${item.pricing}</div>
+            <div class="mono" style="font-size:0.74rem;color:#E2B3B7;margin-top:0.35rem;">
+              周期：${item.billing} · 最低：${item.unit} · 码：${item.promo}
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    root.querySelectorAll('[data-compare-slug]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.getAttribute('data-compare-slug');
+        if (!slug) return;
+        if (picked.has(slug)) {
+          picked.delete(slug);
+          btn.classList.remove('is-picked');
+          btn.textContent = '＋ 对比';
+        } else {
+          if (picked.size >= 4) return;
+          picked.set(slug, {
+            name: btn.getAttribute('data-compare-name'),
+            pricing: btn.getAttribute('data-compare-pricing'),
+            billing: btn.getAttribute('data-compare-billing'),
+            unit: btn.getAttribute('data-compare-unit'),
+            promo: btn.getAttribute('data-compare-promo'),
+          });
+          btn.classList.add('is-picked');
+          btn.textContent = '✓ 已选';
+        }
+        renderTray();
+      });
+    });
+
+    root.querySelector('#compare-clear-btn')?.addEventListener('click', () => {
+      picked.clear();
+      root.querySelectorAll('[data-compare-slug]').forEach((b) => {
+        b.classList.remove('is-picked');
+        b.textContent = '＋ 对比';
+      });
+      renderTray();
+    });
+  })();
+</script>

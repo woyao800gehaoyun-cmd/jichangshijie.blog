@@ -1,0 +1,56 @@
+﻿---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+
+const glossary = [
+  { term: '机场（Airport）', def: '提供多地区跨境网络代理节点与标准化订阅链接的服务商统称，名称源于早期 Shadowsocks 客户端纸飞机图标。' },
+  { term: '机场订阅链接（Subscription URL）', def: '包含个人身份令牌（Token）的 HTTPS 链接，客户端导入后可自动批量拉取并更新最新节点与流量余量。' },
+  { term: '节点（Node）', def: '部署在特定国家或地区（如香港、日本、新加坡、美国）的代理转发服务器。' },
+  { term: '节点倍率（Multiplier）', def: '流量计费系数。1x 按实际消耗 1:1 扣除；2x 消耗 1GB 扣除 2GB 套餐配额；0.5x 则只扣 0.5GB。' },
+  { term: '规则模式（Rule）与全局模式（Global）', def: '规则模式按域名与 GeoIP 自动实现国内直连、海外走代理；全局模式强制所有流量经由代理节点，日常推荐规则模式。' },
+  { term: '系统代理与 TUN 模式', def: '系统代理通过操作系统设置接管常规浏览器流量；TUN 模式创建虚拟网卡接管系统层所有应用（含终端 CLI、游戏与 IDE 扩展）。' },
+  { term: 'DNS 解析与防泄漏', def: '代理客户端常通过 Fake-IP 或远程 DNS 解析海外域名，防止本地运营商 DNS 污染或暴露真实地理位置。' },
+  { term: '原生 IP、机房 IP 与住宅 IP', def: '原生 IP 指注册地与机房所在地一致；机房 IP（数据中心 IP）归属云厂商 ASN；住宅 IP（家宽 IP）归属海外民用宽带运营商。' },
+];
+---
+
+<AtlasLayout
+  title="机场世界技术百科：协议、线路、IP属性与代理核心概念图鉴｜机场世界"
+  description="零门槛读懂机场是什么、订阅链接、节点倍率、规则模式、TUN模式、DNS、IPLC/IEPL专线与原生IP/住宅IP等核心术语。"
+  canonicalPath="/encyclopedia/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '技术百科', url: '/encyclopedia/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>机场世界技术百科</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">WIKI</span>
+        <div>
+          <h1 class="plate-title">机场世界技术百科</h1>
+          <p class="plate-sub">用清晰无废话的工程语言解释跨境网络代理的基础术语、计费概念与底层机制。</p>
+        </div>
+        <div class="plate-meta">GLOSSARY &amp; CONCEPTS</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.1rem;margin-bottom:2rem;">
+        {glossary.map((g, i) => (
+          <article style="border:1px solid var(--rule-gray);border-top:2px solid var(--ink-forest);background:var(--atlas-paper);padding:1.15rem;">
+            <span class="mono" style="font-size:0.74rem;font-weight:800;color:var(--atlas-blue);">TERM 0{i + 1}</span>
+            <h2 class="editorial-title" style="margin:0.25rem 0 0.45rem;font-size:1.2rem;">{g.term}</h2>
+            <p style="margin:0;font-size:0.9rem;color:var(--atlas-ink-muted);">{g.def}</p>
+          </article>
+        ))}
+      </div>
+
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <a href="/protocols/" class="atlas-btn atlas-btn-blue">查阅五大协议图鉴</a>
+        <a href="/routes/" class="atlas-btn">探索世界线路地图</a>
+        <a href="/guides/multiplier-calculation-guide/" class="atlas-btn atlas-btn-paper">阅读倍率计算指南</a>
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

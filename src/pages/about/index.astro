@@ -1,0 +1,38 @@
+---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import { SITE } from '../../data/site';
+---
+
+<AtlasLayout
+  title="关于机场世界（jichangshijie.blog）｜品牌定位与编辑准则"
+  description="了解机场世界（jichangshijie.blog）的品牌愿景、世界地图集视觉体系、自有品牌核验机制与透明披露原则。"
+  canonicalPath="/about/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '关于机场世界', url: '/about/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>关于机场世界</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">ABOUT</span>
+        <div>
+          <h1 class="plate-title">关于机场世界</h1>
+          <p class="plate-sub">{SITE.slogan}</p>
+        </div>
+      </div>
+      <div class="article-prose">
+        <p><strong>机场世界（jichangshijie.blog）</strong>创立于 2026 年，定位为「2026–2027 年机场推荐与全球网络线路探索平台」。我们希望用一本互动世界地图册和数字档案馆的视角，把跨境代理网络中的计费规则、线路架构、协议演进与客户端配置讲清楚。</p>
+        <h2>核心编辑准则</h2>
+        <ul>
+          <li><strong>资料诚实透明</strong>：所有折前套餐价格、优惠码与核验状态均标明来源与复核日期；缺失字段统一标注“待核验”，不编造测速、延迟与跑路事件。</li>
+          <li><strong>双轨榜单分离</strong>：明确标注合作推广关系，并与折前起步价、每 GB 单价等客观数据排序严格分离。</li>
+          <li><strong>纯本地隐私工具</strong>：站内 6 款实用计算器与对比器全部在浏览器本地完成运算，不收集或上传用户输入。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

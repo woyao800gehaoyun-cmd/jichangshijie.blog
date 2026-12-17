@@ -1,0 +1,462 @@
+---
+import {
+  getAllAirports,
+  getAllPackages,
+  getLowestMonthlyPrice,
+  getLowestUnitPrice,
+  getDataCompletenessScore,
+} from '../../data/airports/loader';
+
+const airports = getAllAirports();
+const packages = getAllPackages();
+
+const tabs = [
+  {
+    id: 'overall',
+    label: '综合推荐',
+    basis: '合作推广序列（与客观数据排序严格分离）',
+    note: '依据合作推广序列、计费形态完整度与公开资料核验度排序，不代表绝对速度或永久可用性。',
+    items: airports.map((b, i) => ({
+      rank: i + 1,
+      name: b.name,
+      slug: b.slug,
+      code: b.archive_code,
+      highlight: b.pricing,
+      metric: `完整度 ${getDataCompletenessScore(b)}%`,
+      promo: b.promo_code,
+      reason: b.ranking_reason,
+      url: b.register_url,
+    })),
+  },
+  {
+    id: 'cheap',
+    label: '便宜机场',
+    basis: '客观折前起步月付价格升序',
+    note: '按各品牌已核验公开月付最低起步价升序排列，便于控制首次试错支出。',
+    items: [...airports]
+      .sort((a, b) => (getLowestMonthlyPrice(a) ?? 999) - (getLowestMonthlyPrice(b) ?? 999))
+      .map((b, i) => ({
+        rank: i + 1,
+        name: b.name,
+        slug: b.slug,
+        code: b.archive_code,
+        highlight: `月付 ¥${getLowestMonthlyPrice(b)} 起`,
+        metric: b.pricing,
+        promo: b.promo_code,
+        reason: `月付起步 ¥${getLowestMonthlyPrice(b)}（折前），结算可用优惠码 ${b.promo_code}。`,
+        url: b.register_url,
+      })),
+  },
+  {
+    id: 'value',
+    label: '性价比机场',
+    basis: '客观折前最低每 GB 单价升序',
+    note: '按各品牌所有已核验套餐中的最低折前每 GB 单价（元/GB）客观排序。',
+    items: [...airports]
+      .sort((a, b) => (getLowestUnitPrice(a) ?? 99) - (getLowestUnitPrice(b) ?? 99))
+      .map((b, i) => ({
+        rank: i + 1,
+        name: b.name,
+        slug: b.slug,
+        code: b.archive_code,
+        highlight: `最低 ¥${getLowestUnitPrice(b)?.toFixed(3)} / GB`,
+        metric: b.traffic,
+        promo: b.promo_code,
+        reason: `折前最低单价约 ¥${getLowestUnitPrice(b)?.toFixed(3)}/GB（未含倍率与折扣码 ${b.promo_code} 优惠）。`,
+        url: b.register_url,
+      })),
+  },
+  {
+    id: 'stable',
+    label: '稳定性评估',
+    basis: '按资料透明度与灵活月付试错友好度整理',
+    note: '本站未开展全天候晚高峰实测前不编造延迟与丢包数字，仅依据公开核验度整理。',
+    items: [...airports]
+      .sort((a, b) => getDataCompletenessScore(b) - getDataCompletenessScore(a))
+      .map((b, i) => ({
+        rank: i + 1,
+        name: b.name,
+        slug: b.slug,
+        code: b.archive_code,
+        highlight: b.route_type.join(' / '),
+        metric: `完整度 ${getDataCompletenessScore(b)}%`,
+        promo: b.promo_code,
+        reason: `${b.verification_status}。首次建议先以单月基础档测试本地晚高峰表现。`,
+        url: b.register_url,
+      })),
+  },
+  {
+    id: 'dedicated',
+    label: '专线机场',
+    basis: '仅筛选官网公开标称专线架构的品牌',
+    note: '当前仅光年梯官网套餐页公开标称全程 IPLC 专线；其余品牌线路字段均标注待核验。',
+    items: airports.map((b, i) => ({
+      rank: i + 1,
+      name: b.name,
+      slug: b.slug,
+      code: b.archive_code,
+      highlight: b.route_type.join(' / '),
+      metric: b.regions_verified.length ? `已列 ${b.regions_verified.length} 地区` : '地区待核验',
+      promo: b.promo_code,
+      reason: b.route_type[0].includes('IPLC')
+        ? '官网不限时套餐页标称全程 IPLC 专线与 X1 倍率，公开地区含港台日新马美。'
+        : '底层线路暂标待核验，选购前请以官网实时面板说明为准。',
+      url: b.register_url,
+    })),
+  },
+  {
+    id: 'ai',
+    label: 'AI场景',
+    basis: '按地区公开度与月付试错灵活性',
+    note: 'AI 平台对出口地区与 IP 纯净度敏感；本站不虚构解锁率，仅依据公开地区标称整理。',
+    items: airports.map((b, i) => ({
+      rank: i + 1,
+      name: b.name,
+      slug: b.slug,
+      code: b.archive_code,
+      highlight: b.ip_type.join(' / '),
+      metric: b.regions_verified.length ? b.regions_verified.join('·') : '地区待核验',
+      promo: b.promo_code,
+      reason: b.regions_verified.length
+        ? '官网公开标称含日/新/美等 AI 常用地区与原生 IP（以平台实时策略为准）。'
+        : 'IP 与地区清单暂标待核验，建议先以低门槛月付验证 AI 账号可用性。',
+      url: b.register_url,
+    })),
+  },
+  {
+    id: 'streaming',
+    label: '流媒体',
+    basis: '按单月高配额上限与 IP 核验状态整理',
+    note: '4K 流媒体耗流大，下表客观呈现各品牌单月流量上限与 IP 核验情况。',
+    items: [...airports]
+      .sort((a, b) => b.packages.length - a.packages.length)
+      .map((b, i) => ({
+        rank: i + 1,
+        name: b.name,
+        slug: b.slug,
+        code: b.archive_code,
+        highlight: b.traffic,
+        metric: b.ip_type.join(' / '),
+        promo: b.promo_code,
+        reason: `月配额覆盖 ${b.traffic}；流媒体解锁随版权策略动态变化。`,
+        url: b.register_url,
+      })),
+  },
+  {
+    id: 'monthly',
+    label: '月付套餐',
+    basis: '全部已核验月付套餐按每 GB 折前单价升序（精选前 6 档）',
+    note: '按月续费可有效控制周期风险，以下为数据库折前单价最优月付档位。',
+    items: packages
+      .filter((p) => p.billing_type === '月付' && p.unitPricePerGb !== null)
+      .sort((a, b) => (a.unitPricePerGb ?? 99) - (b.unitPricePerGb ?? 99))
+      .slice(0, 6)
+      .map((p, i) => ({
+        rank: i + 1,
+        name: `${p.brandName} · ${p.name}`,
+        slug: p.brandSlug,
+        code: p.brandCode,
+        highlight: `${p.price} / ${p.traffic}`,
+        metric: `¥${p.unitPricePerGb?.toFixed(3)} / GB`,
+        promo: p.promoCode,
+        reason: p.notes,
+        url: p.registerUrl,
+      })),
+  },
+  {
+    id: 'annual',
+    label: '年付小包',
+    basis: '已收录百元内限时年付小包客观对比',
+    note: '当前 6 个自有品牌中，光年梯与极连云提供公开核验的百元内年付小包。',
+    items: packages
+      .filter((p) => p.billing_type === '年付')
+      .sort((a, b) => a.price_numeric - b.price_numeric)
+      .map((p, i) => ({
+        rank: i + 1,
+        name: `${p.brandName} · ${p.name}`,
+        slug: p.brandSlug,
+        code: p.brandCode,
+        highlight: `${p.price}（月均 ¥${p.monthly_equivalent}）`,
+        metric: p.traffic,
+        promo: p.promoCode,
+        reason: p.notes,
+        url: p.registerUrl,
+      })),
+  },
+  {
+    id: 'onetime',
+    label: '不限时包',
+    basis: '已收录一次性不限时流量包客观对比',
+    note: '不限时流量包月底不清零，适合低频用户与第二线路备用。',
+    items: packages
+      .filter((p) => p.billing_type === '不限时')
+      .sort((a, b) => a.price_numeric - b.price_numeric)
+      .map((p, i) => ({
+        rank: i + 1,
+        name: `${p.brandName} · ${p.name}`,
+        slug: p.brandSlug,
+        code: p.brandCode,
+        highlight: `${p.price} / ${p.traffic}`,
+        metric: p.unitPricePerGb ? `¥${p.unitPricePerGb.toFixed(3)} / GB` : '按量',
+        promo: p.promoCode,
+        reason: p.notes,
+        url: p.registerUrl,
+      })),
+  },
+];
+---
+
+<div class="editorial-ranking" id="ranking-showcase">
+  <div class="ranking-tabbar" role="tablist" aria-label="编辑部排行榜维度筛选">
+    {tabs.map((t, idx) => (
+      <button
+        type="button"
+        class={`rank-tab ${idx === 0 ? 'active' : ''}`}
+        data-rank-tab={t.id}
+        role="tab"
+        aria-selected={idx === 0 ? 'true' : 'false'}
+      >
+        {t.label}
+      </button>
+    ))}
+  </div>
+
+  {tabs.map((t, idx) => (
+    <div class={`rank-panel ${idx === 0 ? 'active' : ''}`} data-rank-panel={t.id}>
+      <div class="rank-basis-strip">
+        <span class="wine-tag">排序依据</span>
+        <strong>{t.basis}</strong>
+        <span class="rank-note">{t.note}</span>
+      </div>
+
+      <!-- 编辑部排行榜：大型衬线序号 + 非对称版式变化（首条领衔 + 次级分栏 + 紧凑数据行） -->
+      <ol class="editorial-rank-list">
+        {t.items.map((item, rowIdx) => (
+          <li class={`ed-rank-row ${rowIdx === 0 ? 'is-lead' : rowIdx <= 2 ? 'is-featured' : 'is-compact'}`}>
+            <div class="ed-rank-num">
+              <span class="serif-num">{String(item.rank).padStart(2, '0')}</span>
+              <span class="mono ed-code">{item.code}</span>
+            </div>
+
+            <div class="ed-rank-body">
+              <div class="ed-rank-title-row">
+                <a href={`/brands/${item.slug}/`} class="serif-title ed-rank-name">{item.name}</a>
+                {rowIdx === 0 && <span class="wine-tag">本维领衔</span>}
+              </div>
+              <p class="ed-rank-reason">{item.reason}</p>
+            </div>
+
+            <div class="ed-rank-data mono">
+              <div class="ed-data-pair">
+                <span>核心参数</span>
+                <strong>{item.highlight}</strong>
+              </div>
+              <div class="ed-data-pair">
+                <span>量化指标</span>
+                <strong style="color:var(--accent-wine);">{item.metric}</strong>
+              </div>
+              <div class="ed-data-pair">
+                <span>优惠码</span>
+                <strong>{item.promo}</strong>
+              </div>
+            </div>
+
+            <div class="ed-rank-links">
+              <a href={`/brands/${item.slug}/`} class="editorial-link" style="font-size:0.84rem;">阅读档案</a>
+              <a
+                href={item.url}
+                target="_blank"
+                rel="sponsored noopener noreferrer nofollow"
+                class="mono ed-ext-link"
+              >
+                官网 ↗
+              </a>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ))}
+</div>
+
+<style>
+  .ranking-tabbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--rule-gray);
+    margin-bottom: 1.25rem;
+  }
+  .rank-tab {
+    padding: 0.32rem 0.1rem;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .rank-tab:hover,
+  .rank-tab.active {
+    color: var(--accent-wine);
+    border-bottom-color: var(--accent-wine);
+  }
+  .rank-panel {
+    display: none;
+  }
+  .rank-panel.active {
+    display: block;
+  }
+  .rank-basis-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.9rem;
+    padding: 0.75rem 0;
+    border-bottom: 2px solid var(--ink-forest);
+    font-size: 0.88rem;
+  }
+  .rank-note {
+    color: var(--ink-muted);
+    font-size: 0.84rem;
+  }
+  .editorial-rank-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ed-rank-row {
+    display: grid;
+    grid-template-columns: 96px minmax(240px, 1.55fr) minmax(240px, 1.05fr) 120px;
+    gap: 1.25rem;
+    align-items: start;
+    padding: 1.35rem 1rem;
+    border-bottom: 1px solid var(--rule-gray);
+    background: var(--paper-white);
+  }
+  .ed-rank-row.is-lead {
+    padding: 1.8rem 1.35rem;
+    background: var(--paper-white);
+    border-left: 4px solid var(--accent-wine);
+    border-bottom: 1.5px solid var(--ink-forest);
+  }
+  .ed-rank-row.is-featured {
+    background: var(--paper-bone);
+  }
+  .ed-rank-row.is-compact {
+    padding-block: 1.05rem;
+  }
+  .ed-rank-num {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .serif-num {
+    font-family: var(--font-serif);
+    font-size: 2.35rem;
+    font-weight: 900;
+    line-height: 0.95;
+    color: var(--ink-forest);
+  }
+  .ed-rank-row.is-lead .serif-num {
+    font-size: 3.1rem;
+    color: var(--accent-wine);
+  }
+  .ed-code {
+    font-size: 0.7rem;
+    color: var(--ink-subtle);
+  }
+  .ed-rank-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.4rem;
+  }
+  .ed-rank-name {
+    font-size: 1.35rem;
+  }
+  .ed-rank-row.is-lead .ed-rank-name {
+    font-size: 1.65rem;
+  }
+  .ed-rank-reason {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    line-height: 1.68;
+  }
+  .ed-rank-data {
+    display: grid;
+    gap: 0.45rem;
+    border-left: 1px solid var(--rule-gray);
+    padding-left: 1rem;
+    font-size: 0.82rem;
+  }
+  .ed-data-pair {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+  .ed-data-pair span {
+    color: var(--ink-subtle);
+  }
+  .ed-rank-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.55rem;
+  }
+  .ed-ext-link {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--rule-gray);
+  }
+  .ed-ext-link:hover {
+    border-color: var(--accent-wine);
+    color: var(--accent-wine);
+  }
+  @media (max-width: 980px) {
+    .ed-rank-row {
+      grid-template-columns: 72px 1fr;
+    }
+    .ed-rank-data {
+      grid-column: 1 / -1;
+      border-left: none;
+      border-top: 1px solid var(--rule-gray);
+      padding-left: 0;
+      padding-top: 0.75rem;
+    }
+    .ed-rank-links {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: center;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const root = document.getElementById('ranking-showcase');
+    if (!root) return;
+    const tabs = root.querySelectorAll('[data-rank-tab]');
+    const panels = root.querySelectorAll('[data-rank-panel]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const id = tab.getAttribute('data-rank-tab');
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach((p) => {
+          p.classList.toggle('active', p.getAttribute('data-rank-panel') === id);
+        });
+      });
+    });
+  })();
+</script>

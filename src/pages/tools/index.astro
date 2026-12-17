@@ -1,0 +1,32 @@
+---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import AtlasToolsSuite from '../../components/PackageTools/AtlasToolsSuite.astro';
+---
+
+<AtlasLayout
+  title="机场实用工具中心：真实单价计算器、月度流量估算与套餐对比｜机场世界"
+  description="6款纯浏览器本地运行的机场实用工具：套餐真实单价计算器（含倍率）、每月流量估算器、已核验套餐对比器、客户端选择助手、线路知识图谱与单位换算。"
+  canonicalPath="/tools/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '实用工具中心', url: '/tools/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>实用工具中心</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">TOOLS</span>
+        <div>
+          <h1 class="plate-title">机场世界实用工具中心</h1>
+          <p class="plate-sub">全部 6 项计算与交互工具均在您的浏览器本地实时完成，不向任何服务器上传输入数据。</p>
+        </div>
+        <div class="plate-meta">100% CLIENT-SIDE · PRIVACY FIRST</div>
+      </div>
+
+      <AtlasToolsSuite />
+    </div>
+  </section>
+</AtlasLayout>

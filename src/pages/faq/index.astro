@@ -1,0 +1,59 @@
+---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+
+const faqs = [
+  { q: '机场世界（jichangshijie.blog）是什么平台？', a: '机场世界是面向 2026–2027 年的机场推荐与全球网络线路探索平台，采用“世界地图集 × 数字档案馆”体系，提供已核验自有品牌档案、套餐单价研究、互动世界线路地图、6 款本地计算工具与 55 篇原创指南。' },
+  { q: '新手第一次购买机场应该怎么选？', a: '建议先用本站每月流量估算器算清日常需求，然后优先选购 15–25 元单月基础档测试自家宽带（电信/联通/移动）在晚高峰的实际连通度，确认满意后再考虑年付小包或不限时备用包。' },
+  { q: '为什么部分品牌的底层线路、协议或 IP 标注为“待核验”？', a: '本站坚持诚实透明的数据准则：对于品牌公开页面未写明或尚未完成独立复核的字段，统一标注“待核验”，绝不编造专线、原生 IP 或虚假测速分数。' },
+  { q: '合作推广排序和客观数据排序有什么区别？', a: '合作推广序列已明确标注推广合作关系；客观数据榜单则完全按折前起步月费、折前最低每 GB 单价或资料完整度计算，二者严格分离。' },
+  { q: '什么是节点倍率？为什么会影响真实单价？', a: '节点倍率决定实际消耗 1GB 流量时套餐扣除的配额比例。1x 按 1:1 扣除；2x 会让实际可用流量减半、每 GB 成本翻倍。可用本站“真实单价计算器”一键验算。' },
+  { q: '客户端提示节点全部超时或订阅更新失败怎么办？', a: '优先排查四项：① 套餐是否到期或流量归零；② 关闭失效系统代理后再刷新订阅防止环路；③ 同步操作系统时间防 VMess/TLS 握手失败；④ 升级至最新 Clash Verge Rev / Shadowrocket / v2rayN。' },
+];
+
+const faqSchema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<AtlasLayout
+  title="常见问题 FAQ：机场选型、订阅使用、倍率与数据核验解答｜机场世界"
+  description="集中解答关于机场推荐选型、月付/年付/不限时区别、客户端导入排错与机场世界数据核验标准的常见问题。"
+  canonicalPath="/faq/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '常见问题 FAQ', url: '/faq/' },
+  ]}
+  schemas={faqSchema}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>常见问题 FAQ</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">FAQ</span>
+        <div>
+          <h1 class="plate-title">常见问题与解答</h1>
+          <p class="plate-sub">围绕选型、单价、客户端与本站数据透明度的高频问题直答。</p>
+        </div>
+      </div>
+
+      <div class="atlas-faq">
+        {faqs.map((f, i) => (
+          <details open={i === 0}>
+            <summary>{f.q}</summary>
+            <div class="faq-body">{f.a}</div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

@@ -1,0 +1,55 @@
+﻿---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import { SITE } from '../../data/site';
+
+const tiers = [
+  { label: '品牌官方资料', desc: '来自各授权品牌官网面板或套餐页公开展示的折前价格、流量配额、优惠码与明确服务条款（例如不退款声明）。' },
+  { label: '第三方公开资料', desc: '来自开源项目（Clash Verge Rev / mihomo / Xray-core / sing-box）官方技术文档与公开网络协议规范。' },
+  { label: '本站实际测试', desc: '仅当本站完成可复现记录时才标注为实测，当前未开展全天候晚高峰测速前绝不编造延迟、丢包率或解锁百分比。' },
+  { label: '编辑判断', desc: '基于客观单价公式、计费结构完整度与常见场景需求给出的结构化选型建议，明确与推广排序区分。' },
+  { label: '未核验资料（待核验）', desc: '官方未明确披露或尚未完成二次复核的底层线路、协议、设备数与 IP 属性统一标明“待核验”，不作为负面扣分项。' },
+];
+---
+
+<AtlasLayout
+  title="资料核验与测评方法论｜机场世界"
+  description="机场世界公开透明的数据分级与核验方法论：区分品牌官方资料、第三方公开资料、本站实测、编辑判断与未核验资料。"
+  canonicalPath="/methodology/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '核验与测评方法论', url: '/methodology/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>核验与测评方法论</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">METHODOLOGY</span>
+        <div>
+          <h1 class="plate-title">资料核验与测评方法论</h1>
+          <p class="plate-sub">每条档案数据均标注来源、核验状态与核验日期，拒绝黑箱打分与虚假测速。</p>
+        </div>
+        <div class="plate-meta">POLICY V1.0 · {SITE.updatedAt}</div>
+      </div>
+
+      <div style="display:grid;gap:1rem;margin-bottom:2rem;">
+        {tiers.map((t, i) => (
+          <div style="border:1px solid var(--rule-gray);border-top:2px solid var(--ink-forest);background:var(--atlas-paper);padding:1.15rem 1.35rem;">
+            <span class="archive-badge badge-blue">DATA TIER 0{i + 1}</span>
+            <h2 class="editorial-title" style="margin:0.4rem 0 0.35rem;font-size:1.25rem;">{t.label}</h2>
+            <p style="margin:0;font-size:0.94rem;color:var(--atlas-ink-muted);">{t.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="answer-first-box">
+        <span class="af-label">RANKING SEPARATION // 推广排序与客观排序隔离准则</span>
+        <p>
+          机场世界明确披露站点包含自有合作推广品牌，但严格做到：合作推广序列单独标识，与“月付最低起步价”、“折前最低每 GB 单价”、“资料完整度”等客观数据榜单完全分离。
+        </p>
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

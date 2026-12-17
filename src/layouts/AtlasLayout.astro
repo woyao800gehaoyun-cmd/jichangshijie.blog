@@ -1,0 +1,402 @@
+---
+import '../styles/atlas.css';
+import {
+  SITE,
+  NAV_ITEMS,
+  FOOTER_CORE_NAV,
+  FOOTER_KNOWLEDGE_NAV,
+  FOOTER_LEGAL_NAV,
+} from '../data/site';
+
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  noindex?: boolean;
+  breadcrumbs?: BreadcrumbItem[];
+  schemas?: Record<string, unknown>[];
+  pagefindIgnore?: boolean;
+  showReadingProgress?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogType = 'website',
+  publishedTime,
+  modifiedTime = SITE.updatedAt,
+  noindex = false,
+  breadcrumbs = [],
+  schemas = [],
+  pagefindIgnore = false,
+  showReadingProgress = false,
+} = Astro.props;
+
+const pathname = canonicalPath ?? Astro.url.pathname;
+const normalizedPath = pathname === '/' ? '/' : (pathname.endsWith('/') ? pathname : `${pathname}/`);
+const canonicalUrl = `${SITE.url}${normalizedPath}`;
+
+const baseGraph: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${SITE.url}/#organization`,
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/favicon.svg`,
+    description: SITE.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${SITE.url}/#website`,
+    url: SITE.url,
+    name: `${SITE.name}｜${SITE.domain}`,
+    inLanguage: 'zh-CN',
+    description: SITE.description,
+    publisher: { '@id': `${SITE.url}/#organization` },
+  },
+];
+
+if (breadcrumbs.length > 0) {
+  baseGraph.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((b, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: b.name,
+      item: b.url.startsWith('http') ? b.url : `${SITE.url}${b.url}`,
+    })),
+  });
+}
+
+const allSchemas = [...baseGraph, ...schemas];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}
+    />
+    <meta name="theme-color" content="#F2EFE7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={SITE.ogImage} />
+    <meta property="og:updated_time" content={`${modifiedTime}T00:00:00+08:00`} />
+    {publishedTime && <meta property="article:published_time" content={`${publishedTime}T00:00:00+08:00`} />}
+    {ogType === 'article' && <meta property="article:modified_time" content={`${modifiedTime}T00:00:00+08:00`} />}
+
+    <!-- Twitter / Edge -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={SITE.ogImage} />
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <a class="sr-only" href="#main-content">跳至主要内容</a>
+    {showReadingProgress && <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>}
+
+    <!-- 第一部分：报纸式刊头 -->
+    <header class="site-header" data-pagefind-ignore>
+      <div class="masthead-edition-bar">
+        <div class="container masthead-edition-inner">
+          <span><strong class="edition-wine">NO. 2026–2027</strong> · 独立网络线路出版物与数字档案刊</span>
+          <span class="edition-hide-sm">JICHANGSHIJIE.BLOG · 复核日期 {SITE.updatedAt}</span>
+        </div>
+      </div>
+
+      <div class="container header-inner">
+        <a href="/" class="brand-lockup" aria-label="机场世界首页">
+          <span class="brand-cn">机场世界</span>
+          <span class="brand-domain">jichangshijie.blog</span>
+        </a>
+
+        <nav class="primary-nav" id="primary-nav" aria-label="主导航">
+          {NAV_ITEMS.map((item) => (
+            <a
+              href={item.href}
+              aria-current={normalizedPath === item.href || (item.href !== '/' && normalizedPath.startsWith(item.href)) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="search-trigger"
+            id="open-search-btn"
+            aria-label="打开站内全文搜索（Ctrl+K）"
+          >
+            <span aria-hidden="true">⌕</span>
+            <span class="search-label">检索</span>
+            <kbd class="search-kbd">Ctrl+K</kbd>
+          </button>
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-expanded="false"
+            aria-controls="primary-nav"
+          >
+            目录
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" data-pagefind-body={pagefindIgnore ? undefined : ''}>
+      <slot />
+    </main>
+
+    <!-- 第十部分：编辑部式页脚 -->
+    <footer class="site-footer" data-pagefind-ignore>
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <p class="footer-heading">COLOPHON // 编辑部刊尾</p>
+            <div style="margin-bottom:0.75rem;">
+              <strong style="font-size:1.35rem;font-family:var(--font-serif);color:#FCFBF7;letter-spacing:0.06em;">机场世界</strong>
+              <span class="mono" style="font-size:0.74rem;color:#E2B3B7;margin-left:0.65rem;">JICHANGSHIJIE.BLOG</span>
+            </div>
+            <p style="margin:0 0 0.9rem;font-size:0.88rem;color:rgba(242,239,231,0.8);max-width:44ch;">
+              {SITE.slogan} 本刊定位为 2026–2027 年机场推荐与全球网络线路独立数字档案馆，坚持合作推广序列与客观折前数据榜单分离，缺失参数统一标明“待核验”。
+            </p>
+            <div class="mono" style="font-size:0.74rem;color:#E2B3B7;">
+              ISSUE V2.0 · VERIFIED {SITE.updatedAt} · ZH-CN ARCHIVE
+            </div>
+          </div>
+
+          <div>
+            <p class="footer-heading">SECTIONS // 核心栏目</p>
+            <ul class="footer-links">
+              {FOOTER_CORE_NAV.map((item) => (
+                <li><a href={item.href}>{item.label}</a></li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p class="footer-heading">ARCHIVE // 知识与服务</p>
+            <ul class="footer-links">
+              {FOOTER_KNOWLEDGE_NAV.map((item) => (
+                <li><a href={item.href}>{item.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div>© 2026–2027 机场世界编辑部（jichangshijie.blog）· 独立网络线路出版物</div>
+          <nav class="footer-legal-links" aria-label="页脚政策与索引导航">
+            {FOOTER_LEGAL_NAV.map((item) => (
+              <a href={item.href}>{item.label}</a>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Ctrl+K Pagefind Search Modal -->
+    <div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-modal-title" data-pagefind-ignore>
+      <div class="search-dialog">
+        <div class="search-dialog-head">
+          <strong id="search-modal-title" class="mono" style="font-size:0.84rem;">
+            ARCHIVE SEARCH // 全站 Pagefind 中文检索
+          </strong>
+          <button type="button" id="close-search-btn" class="atlas-btn atlas-btn-sm atlas-btn-paper">
+            ESC 关闭
+          </button>
+        </div>
+        <div class="search-dialog-body">
+          <div class="search-input-row">
+            <input
+              type="search"
+              id="atlas-search-input"
+              placeholder="输入关键词：光年梯、极连云、不限时、IPLC、ChatGPT、Clash、节点超时..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="search-suggestions" aria-label="热门搜索建议">
+            {['光年梯', '极连云', '不限时', '便宜机场', 'IPLC', 'ChatGPT', 'Clash', '节点超时'].map((kw) => (
+              <button type="button" class="search-chip" data-search-chip={kw}>{kw}</button>
+            ))}
+          </div>
+          <div id="atlas-search-status" class="mono" style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:0.7rem;">
+            支持全站品牌档案、套餐研究、55 篇深度文章、客户端与百科全文检索。
+          </div>
+          <div id="atlas-search-results"></div>
+        </div>
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const nav = document.getElementById('primary-nav');
+        if (menuBtn && nav) {
+          menuBtn.addEventListener('click', () => {
+            const isOpen = nav.classList.toggle('open');
+            menuBtn.setAttribute('aria-expanded', String(isOpen));
+          });
+        }
+
+        const progressEl = document.getElementById('reading-progress');
+        if (progressEl) {
+          const updateProgress = () => {
+            const doc = document.documentElement;
+            const total = doc.scrollHeight - doc.clientHeight;
+            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+            progressEl.style.width = pct + '%';
+          };
+          window.addEventListener('scroll', updateProgress, { passive: true });
+          updateProgress();
+        }
+
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!prefersReduced && 'IntersectionObserver' in window) {
+          const els = document.querySelectorAll('.reveal');
+          els.forEach((el) => el.classList.add('will-reveal'));
+          const obs = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  obs.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.06 }
+          );
+          els.forEach((el) => obs.observe(el));
+        }
+
+        const modal = document.getElementById('search-modal');
+        const openBtn = document.getElementById('open-search-btn');
+        const closeBtn = document.getElementById('close-search-btn');
+        const input = document.getElementById('atlas-search-input');
+        const resultsEl = document.getElementById('atlas-search-results');
+        const statusEl = document.getElementById('atlas-search-status');
+        let pagefindMod = null;
+
+        async function loadPagefind() {
+          if (pagefindMod) return pagefindMod;
+          try {
+            pagefindMod = await import('/pagefind/pagefind.js');
+            if (pagefindMod && pagefindMod.init) await pagefindMod.init();
+            return pagefindMod;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function openSearch() {
+          if (!modal) return;
+          modal.classList.add('open');
+          setTimeout(() => input && input.focus(), 40);
+          loadPagefind();
+        }
+
+        function closeSearch() {
+          if (!modal) return;
+          modal.classList.remove('open');
+        }
+
+        openBtn && openBtn.addEventListener('click', openSearch);
+        closeBtn && closeBtn.addEventListener('click', closeSearch);
+        modal && modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeSearch();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            modal && modal.classList.contains('open') ? closeSearch() : openSearch();
+          } else if (e.key === 'Escape' && modal && modal.classList.contains('open')) {
+            closeSearch();
+          }
+        });
+
+        async function runQuery(q) {
+          if (!resultsEl || !statusEl) return;
+          const query = (q || '').trim();
+          if (!query) {
+            statusEl.textContent = '支持全站品牌档案、套餐研究、55 篇深度文章、客户端与百科全文检索。';
+            resultsEl.innerHTML = '';
+            return;
+          }
+          const pf = await loadPagefind();
+          if (!pf) {
+            statusEl.textContent = '当前为本地开发预览模式：构建（npm run build）后自动启用 Pagefind 索引。';
+            resultsEl.innerHTML = '';
+            return;
+          }
+          statusEl.textContent = '正在检索档案库...';
+          const search = await pf.search(query);
+          if (!search.results || search.results.length === 0) {
+            statusEl.textContent = `未找到与「${query}」匹配的条目，请尝试缩短关键词或点击上方推荐词。`;
+            resultsEl.innerHTML = '';
+            return;
+          }
+          const top = await Promise.all(search.results.slice(0, 10).map((r) => r.data()));
+          statusEl.textContent = `共检索到 ${search.results.length} 条相关档案（显示前 ${top.length} 条）：`;
+          resultsEl.innerHTML = top
+            .map(
+              (item) => `
+              <a class="search-result-item" href="${item.url}">
+                <div style="font-family:var(--font-serif);font-weight:700;color:var(--accent-wine);margin-bottom:0.2rem;">${item.meta?.title || item.url}</div>
+                <div style="font-size:0.85rem;color:var(--ink-muted);line-height:1.55;">${item.excerpt || ''}</div>
+                <div class="mono" style="font-size:0.72rem;color:var(--ink-subtle);margin-top:0.3rem;">${item.url}</div>
+              </a>
+            `
+            )
+            .join('');
+        }
+
+        let debounceTimer = null;
+        input && input.addEventListener('input', (e) => {
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(() => runQuery(e.target.value), 160);
+        });
+
+        document.querySelectorAll('[data-search-chip]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!input) return;
+            input.value = btn.getAttribute('data-search-chip') || '';
+            runQuery(input.value);
+            input.focus();
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

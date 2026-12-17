@@ -1,0 +1,43 @@
+﻿---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import { SITE_UPDATES } from '../../data/riskWatch';
+---
+
+<AtlasLayout
+  title="全站更新记录与档案修订日志｜机场世界"
+  description="记录机场世界（jichangshijie.blog）每一次真实品牌档案复核、套餐变更、新文章发布与工具迭代。"
+  canonicalPath="/updates/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '更新记录', url: '/updates/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>全站更新记录</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">CHANGELOG</span>
+        <div>
+          <h1 class="plate-title">全站更新记录</h1>
+          <p class="plate-sub">仅记录真实发生的内容更新与数据核验修订，严禁伪造每日更新时间戳。</p>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:1.25rem;">
+        {SITE_UPDATES.map((u) => (
+          <article style="border:1px solid var(--rule-gray);border-top:2px solid var(--ink-forest);background:var(--atlas-paper);padding:1.35rem;">
+            <div class="mono" style="font-size:0.84rem;font-weight:800;color:var(--atlas-blue);margin-bottom:0.4rem;">
+              {u.date} // {u.version}
+            </div>
+            <h2 class="editorial-title" style="margin:0 0 0.7rem;font-size:1.35rem;">{u.scope}</h2>
+            <ul style="margin:0;padding-left:1.25rem;font-size:0.93rem;">
+              {u.changes.map((c) => <li style="margin-bottom:0.45rem;">{c}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

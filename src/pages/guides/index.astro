@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+
+const articles = await getCollection('articles');
+const categories = ['全部', '核心推荐', '品牌测评', '场景专题', '客户端专题', '协议和线路', 'AI和流媒体', '风险与教程'];
+---
+
+<AtlasLayout
+  title="深度指南与专题文章目录（55篇原创）｜机场世界"
+  description="机场世界全站55篇原创深度指南目录：覆盖2026–2027年机场推荐、梯子推荐、预算与场景专题、五端客户端教程、代理协议线路百科与故障排查手册。"
+  canonicalPath="/guides/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '深度指南目录', url: '/guides/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>深度指南目录</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">MAGAZINE</span>
+        <div>
+          <h1 class="plate-title">机场世界深度指南与专题目录</h1>
+          <p class="plate-sub">共收录 {articles.length} 篇原创文章，每篇均围绕单一明确搜索意图撰写，包含 Answer-First 摘要、对比表与常见问题。</p>
+        </div>
+        <div class="plate-meta">TOTAL: {articles.length} ARTICLES</div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:1.5rem;" role="tablist" aria-label="按文章分类筛选">
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            class={`atlas-btn atlas-btn-sm ${idx === 0 ? '' : 'atlas-btn-paper'}`}
+            data-guide-cat={cat}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div id="guides-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1.15rem;">
+        {articles.map((art) => (
+          <a
+            href={`/guides/${art.data.slug}/`}
+            data-cat={art.data.category}
+            class="guide-card"
+            style="display:flex;flex-direction:column;border:1px solid var(--rule-gray);border-top:2px solid var(--ink-forest);background:var(--paper-white);padding:1.2rem;color:var(--ink-forest);"
+          >
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.55rem;">
+              <span class="archive-badge">{art.data.category}</span>
+              <span class="mono" style="font-size:0.74rem;color:var(--atlas-blue);font-weight:700;">{art.data.priority} · {art.data.updatedAt}</span>
+            </div>
+            <h2 class="editorial-title" style="margin:0 0 0.45rem;font-size:1.18rem;">{art.data.h1}</h2>
+            <p style="margin:0 0 0.9rem;font-size:0.86rem;color:var(--atlas-ink-muted);flex:1;">{art.data.description}</p>
+            <div class="mono" style="font-size:0.78rem;font-weight:800;color:var(--atlas-blue);">阅读全文 →</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</AtlasLayout>
+
+<script is:inline>
+  (function () {
+    const btns = document.querySelectorAll('[data-guide-cat]');
+    const cards = document.querySelectorAll('#guides-grid .guide-card');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.getAttribute('data-guide-cat');
+        btns.forEach((b) => {
+          b.classList.toggle('atlas-btn-paper', b !== btn);
+        });
+        cards.forEach((c) => {
+          c.style.display = cat === '全部' || c.getAttribute('data-cat') === cat ? 'flex' : 'none';
+        });
+      });
+    });
+  })();
+</script>

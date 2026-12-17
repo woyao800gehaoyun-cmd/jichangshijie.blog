@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" fill="#17251F"/>
+  <rect x="5" y="5" width="54" height="54" stroke="#F2EFE7" stroke-width="1.5"/>
+  <rect x="11" y="11" width="12" height="4" fill="#9E303A"/>
+  <text x="32" y="45" text-anchor="middle" fill="#FCFBF7" font-family="Georgia, serif" font-size="28" font-weight="700">界</text>
+</svg>

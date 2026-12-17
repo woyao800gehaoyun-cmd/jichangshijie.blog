@@ -1,0 +1,29 @@
+---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+---
+
+<AtlasLayout
+  title="信息纠错与档案更新反馈｜机场世界"
+  description="如发现机场世界收录的品牌套餐价格、优惠码或条款发生变动，可通过本页规范提交核验线索。"
+  canonicalPath="/corrections/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '信息纠错', url: '/corrections/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航"><a href="/">首页</a><span>/</span><span>信息纠错</span></nav>
+      <div class="plate-header"><span class="plate-num">CORRECTIONS</span><div><h1 class="plate-title">信息纠错与核验反馈</h1></div></div>
+      <div class="article-prose">
+        <p>机场世界坚持“有据可查、错必修订”的档案管理标准。若您发现某品牌的折前价格、流量配额、优惠码或退款条款已发生变化，请准备以下三项核验信息供编辑团队复核：</p>
+        <ol>
+          <li>对应页面 URL 与品牌档案编号（如 <code>ATLAS-01</code>）。</li>
+          <li>变动后的具体参数与生效日期。</li>
+          <li>可公开复核的官网面板说明或公告截图依据。</li>
+        </ol>
+        <p>经复核确认后，本站将在档案库与 <a href="/updates/">全站更新记录</a> 中同步修订并更新真实核验日期。</p>
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

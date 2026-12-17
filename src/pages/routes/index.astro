@@ -1,0 +1,86 @@
+---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import RouteKnowledgeArchive from '../../components/Protocols/RouteKnowledgeArchive.astro';
+import { ATLAS_REGIONS } from '../../data/regions';
+import { getAllAirports } from '../../data/airports/loader';
+
+const airports = getAllAirports();
+const regionRows = ATLAS_REGIONS.map((r) => ({
+  ...r,
+  brands: airports.filter((b) => b.regions_verified.includes(r.name)),
+}));
+---
+
+<AtlasLayout
+  title="线路架构与全球节点地区图鉴：IPLC、IEPL、BGP、中转与直连｜机场世界"
+  description="系统解析直连、中转、多线BGP、IPLC与IEPL网络架构，并按真实核验档案列出香港、台湾、日本、新加坡、马来西亚与美国等节点地区知识。"
+  canonicalPath="/routes/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '线路与地区图鉴', url: '/routes/' },
+  ]}
+>
+  <section class="editorial-band band-white">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>线路与地区图鉴</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">ROUTES</span>
+        <div>
+          <h1 class="plate-title">线路架构与全球节点地区档案</h1>
+          <p class="plate-sub">以技术架构图解与真实核验地区账本替代夸张宣传，绝不虚构任何服务器地理位置。</p>
+        </div>
+        <div class="plate-meta">5 ROUTE ARCHITECTURES</div>
+      </div>
+
+      <RouteKnowledgeArchive />
+    </div>
+  </section>
+
+  <section class="editorial-band">
+    <div class="container">
+      <div class="plate-header">
+        <span class="plate-num">REGIONS</span>
+        <div>
+          <h2 class="plate-title">全球主要节点地区档案（核验绑定）</h2>
+          <p class="plate-sub">仅绑定自有品牌公开资料中明确列示的地区，未列示地区如实标注为百科参考。</p>
+        </div>
+      </div>
+
+      <div class="atlas-table-wrap">
+        <table class="atlas-table">
+          <thead>
+            <tr>
+              <th>地区代码</th>
+              <th>节点地区</th>
+              <th>网络角色与典型用途</th>
+              <th>已核验自有品牌收录</th>
+              <th>相关指南</th>
+            </tr>
+          </thead>
+          <tbody>
+            {regionRows.map((reg) => (
+              <tr>
+                <td class="mono" style="color:var(--accent-wine);font-weight:700;">{reg.code}</td>
+                <td><strong>{reg.name}</strong><div class="mono" style="font-size:0.74rem;color:var(--ink-subtle);">{reg.enName}</div></td>
+                <td style="font-size:0.86rem;color:var(--ink-muted);">
+                  <strong style="color:var(--ink-forest);">{reg.networkRole}</strong><br />
+                  {reg.knowledgeSummary}
+                </td>
+                <td style="font-size:0.84rem;">
+                  {reg.brands.length > 0 ? (
+                    reg.brands.map((b) => <a href={`/brands/${b.slug}/`} class="editorial-link" style="font-size:0.82rem;margin-right:0.5rem;">{b.name}</a>)
+                  ) : (
+                    <span style="color:var(--ink-subtle);">暂未收录（百科参考）</span>
+                  )}
+                </td>
+                <td><a href={reg.relatedGuide} class="editorial-link" style="font-size:0.82rem;">阅读 →</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

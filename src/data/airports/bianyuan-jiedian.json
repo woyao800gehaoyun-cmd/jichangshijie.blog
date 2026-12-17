@@ -1,0 +1,64 @@
+{
+  "slug": "bianyuan-jiedian",
+  "archive_code": "ATLAS-05",
+  "name": "边缘节点",
+  "logo": "/images/brands/bianyuan-jiedian.svg",
+  "tagline": "综合第 5：极简 25元/100G 单档月付，零选择焦虑",
+  "description": "边缘节点在本站最新综合序列中位列第 5 位。它走的是最克制的极简单档路线——当前公开清单里只有「基础套餐 25 元/月（100G）」这一档，不用在五六个花哨名字里反复按计算器，结算支持优惠码 xk808，适合每月稳定消耗 60G–100G、只想省心直买标准月付的上班族和开发者。",
+  "official_url": "https://wep.edgenovaaff.com/#/?code=4wmwcLDL",
+  "register_url": "https://wep.edgenovaaff.com/#/?code=4wmwcLDL",
+  "promo_code": "xk808",
+  "pricing": "月付 25元/月（100G，折前）",
+  "packages": [
+    {
+      "id": "byjd-basic-100g",
+      "name": "基础套餐",
+      "price": "25元/月（折前）",
+      "price_numeric": 25,
+      "monthly_equivalent": 25,
+      "currency": "CNY",
+      "billing_type": "月付",
+      "traffic": "100G/月",
+      "traffic_gb": 100,
+      "multiplier": "待核验",
+      "traffic_period": "按月重置",
+      "device_limit": "待核验（以官网面板实时说明为准）",
+      "route_info": "待核验",
+      "notes": "标准 100G 月付单档，折前单价 0.250 元/GB，结算可用优惠码 xk808。",
+      "source": "2026-12-17 用户最新确认套餐表复核",
+      "last_verified": "2026-12-17",
+      "recommended": true,
+      "status": "active"
+    }
+  ],
+  "traffic": "100G/月",
+  "traffic_period": "按月重置",
+  "billing_type": ["月付"],
+  "route_type": ["待核验"],
+  "regions_verified": [],
+  "protocols": ["待核验"],
+  "clients": ["Clash Verge Rev", "Shadowrocket", "v2rayN", "v2rayNG", "Stash（以官网订阅格式为准）"],
+  "ip_type": ["待核验"],
+  "advantages": [
+    "100G 月度配额刚好卡在大多数上班族查文档、用 AI 和日常同步的主力区间",
+    "极简单档结构不用费神比阶梯，结算支持优惠码 xk808"
+  ],
+  "limitations": [
+    "25 元/月起步价高于 15–18 元入门档位品牌，折前每 GB 单价 0.250 元也是六家里最高",
+    "当前公开核验清单仅收录 100G 单档，既没有 15 元小包试水，也没有年付、不限时或 500G/1T 升级档",
+    "底层线路、节点地区、协议清单与 IP 类型暂标待核验"
+  ],
+  "target_audience": [
+    "讨厌复杂套餐套路、每个月就用 60G–100G 的省心型办公与研发用户",
+    "习惯直接叠加优惠码 xk808 购买标准 100G 月付档的个人用户"
+  ],
+  "source": "2026-12-17 用户最新确认官方推广链接、优惠码 xk808 与折前套餐表",
+  "verification_status": "部分核验（套餐资费、优惠码与注册入口已核验；底层线路、节点地区、协议与 IP 类型待核验）",
+  "last_verified": "2026-12-17",
+  "updated_at": "2026-12-17",
+  "display_order": 5,
+  "promotion_status": "综合推荐第 5 位",
+  "promotion_note": "合作推广序列与客观折前数据榜单严格分离；展示序号不构成对绝对速率、晚高峰延迟或永久可用性的承诺。",
+  "ranking_reason": "边缘节点调整到第五位，其实是对它自身定位最诚实的归位。它只有一个公开档位——25 元/月/100G（折前 0.250 元/GB），优点是干脆利落不用纠结，但短板也很直观：前面四家要么有百元内年付和不限时（光年梯、极连云），要么有 15 元低门槛起步加五档完整阶梯（快狸、速界），边缘节点在价格弹性和场景覆盖上明显更窄，所以排在第五位；同时结合合作推广综合序列，列在第六名可信云之前。",
+  "cta_enabled": true
+}

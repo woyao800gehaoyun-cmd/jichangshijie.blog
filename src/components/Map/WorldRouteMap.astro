@@ -1,0 +1,558 @@
+---
+import { ATLAS_REGIONS } from '../../data/regions';
+import { getAllAirports } from '../../data/airports/loader';
+
+const airports = getAllAirports();
+
+const regionBrandMap = ATLAS_REGIONS.map((region) => {
+  const matchedBrands = airports
+    .filter((b) => b.regions_verified.includes(region.name))
+    .map((b) => ({
+      name: b.name,
+      slug: b.slug,
+      code: b.archive_code,
+      pricing: b.pricing,
+      routeType: b.route_type.join(' / '),
+    }));
+  return { ...region, matchedBrands };
+});
+---
+
+<div class="world-map-module" id="world-route-map">
+  <div class="map-toolbar">
+    <div class="map-layer-group" role="group" aria-label="地图图层切换">
+      <button type="button" class="map-ctrl active" data-layer="all">全部图层</button>
+      <button type="button" class="map-ctrl" data-layer="routes">线路轨迹</button>
+      <button type="button" class="map-ctrl" data-layer="contours">地形等高线</button>
+      <button type="button" class="map-ctrl" data-layer="grid">经纬网格</button>
+    </div>
+    <div class="map-zoom-group" role="group" aria-label="地图缩放控制">
+      <button type="button" class="map-ctrl" id="map-zoom-in" aria-label="放大地图">＋ 放大</button>
+      <button type="button" class="map-ctrl" id="map-zoom-out" aria-label="缩小地图">－ 缩小</button>
+      <button type="button" class="map-ctrl" id="map-reset" aria-label="重置地图视角">重置视角</button>
+      <span class="mono map-zoom-readout" id="map-zoom-readout">100%</span>
+    </div>
+  </div>
+
+  <div class="map-stage-grid">
+    <div class="map-viewport" id="map-viewport" tabindex="0" aria-label="可拖动与缩放的世界线路探索地图">
+      <div class="map-tooltip" id="map-tooltip" role="status" aria-live="polite"></div>
+      <svg
+        id="atlas-world-svg"
+        viewBox="0 0 1000 500"
+        class="atlas-world-svg"
+        role="img"
+        aria-label="机场世界全球网络线路探索地图"
+      >
+        <defs>
+          <pattern id="atlasGridPat" width="50" height="50" patternUnits="userSpaceOnUse">
+            <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(245,241,232,0.16)" stroke-width="0.8" />
+          </pattern>
+        </defs>
+
+        <g id="map-pan-zoom-group">
+          <!-- Ocean Base -->
+          <rect x="0" y="0" width="1000" height="500" fill="#1C39C7" />
+
+          <!-- Graticule Grid Layer -->
+          <g class="layer-grid">
+            <rect x="0" y="0" width="1000" height="500" fill="url(#atlasGridPat)" />
+            <line x1="0" y1="250" x2="1000" y2="250" stroke="#D9F45B" stroke-opacity="0.35" stroke-dasharray="6 4" stroke-width="1" />
+            <line x1="500" y1="0" x2="500" y2="500" stroke="#F5F1E8" stroke-opacity="0.25" stroke-dasharray="4 4" stroke-width="1" />
+            <text x="12" y="244" fill="#D9F45B" font-family="monospace" font-size="10" opacity="0.8">EQUATOR 0°</text>
+            <text x="506" y="18" fill="#F5F1E8" font-family="monospace" font-size="10" opacity="0.65">0° PRIME MERIDIAN</text>
+          </g>
+
+          <!-- Stylized Cartographic Continents -->
+          <g class="layer-land" fill="#F5F1E8" fill-opacity="0.16" stroke="#F5F1E8" stroke-opacity="0.58" stroke-width="1.2">
+            <!-- North America -->
+            <path d="M85,82 L175,68 L260,82 L292,135 L258,185 L220,218 L188,248 L152,238 L128,195 L98,158 Z" />
+            <!-- South America -->
+            <path d="M242,272 L298,288 L330,342 L302,425 L268,452 L248,395 L234,322 Z" />
+            <!-- Europe -->
+            <path d="M442,95 L515,78 L568,108 L552,162 L512,178 L462,172 L444,142 Z" />
+            <!-- Africa -->
+            <path d="M448,192 L528,192 L572,248 L552,342 L512,402 L475,365 L455,282 L434,235 Z" />
+            <!-- Asia -->
+            <path d="M562,88 L720,76 L845,105 L868,165 L820,222 L770,262 L724,295 L672,278 L628,238 L572,196 L558,145 Z" />
+            <!-- Southeast Asia Islands -->
+            <path d="M694,308 L718,318 L712,338 L688,330 Z" />
+            <path d="M748,238 L764,240 L762,258 L748,255 Z" />
+            <path d="M796,195 L818,200 L812,226 L792,220 Z" />
+            <!-- Australia -->
+            <path d="M748,358 L835,350 L862,402 L826,442 L758,432 L738,392 Z" />
+          </g>
+
+          <!-- Topographic Contour Lines Layer -->
+          <g class="layer-contours" fill="none" stroke="#D9F45B" stroke-opacity="0.28" stroke-width="1">
+            <path d="M110,120 Q180,95 240,145 T180,210 T110,120" />
+            <path d="M600,130 Q710,105 795,155 T730,245 T600,130" />
+            <path d="M630,152 Q708,132 768,172 T720,232 T630,152" stroke-dasharray="3 3" />
+            <path d="M465,122 Q505,105 540,132 T495,162 T465,122" />
+          </g>
+
+          <!-- Animated Route Arcs from China Mainland Hub (CN: 715, 218) -->
+          <g class="layer-routes" fill="none">
+            <!-- Mainland Reference Origin -->
+            <circle cx="715" cy="218" r="4.5" fill="#F5F1E8" stroke="#202127" stroke-width="1.5" />
+            <!-- CN -> HK -->
+            <path class="route-arc" d="M715,218 Q732,236 735,258" stroke="#D9F45B" stroke-width="2.2" />
+            <!-- CN -> TW -->
+            <path class="route-arc" d="M715,218 Q744,228 758,248" stroke="#D9F45B" stroke-width="2" />
+            <!-- CN -> JP -->
+            <path class="route-arc" d="M715,218 Q764,190 805,212" stroke="#D9F45B" stroke-width="2.2" />
+            <!-- CN -> SG -->
+            <path class="route-arc" d="M715,218 Q686,278 706,326" stroke="#D9F45B" stroke-width="2.2" />
+            <!-- CN -> MY -->
+            <path class="route-arc" d="M715,218 Q678,272 696,318" stroke="#F5F1E8" stroke-opacity="0.7" stroke-width="1.6" />
+            <!-- CN -> US (Trans-Pacific) -->
+            <path class="route-arc" d="M715,218 Q480,75 196,214" stroke="#FF6A50" stroke-width="2.3" />
+            <!-- CN -> EU (Eurasian encyclopedia corridor) -->
+            <path class="route-arc route-arc-muted" d="M715,218 Q605,125 486,162" stroke="#F5F1E8" stroke-opacity="0.45" stroke-width="1.5" />
+          </g>
+
+          <!-- Interactive Region Nodes -->
+          <g class="layer-nodes">
+            {regionBrandMap.map((reg, index) => (
+              <g
+                class={`map-node ${index === 0 ? 'is-selected' : ''} ${reg.verifiedInBrands ? 'is-verified' : 'is-unverified'}`}
+                data-region-id={reg.id}
+                data-region-name={reg.name}
+                data-region-coord={`${reg.lat} / ${reg.lon}`}
+                data-region-role={reg.networkRole}
+                transform={`translate(${reg.svgX}, ${reg.svgY})`}
+                role="button"
+                tabindex="0"
+                aria-label={`查看 ${reg.name}（${reg.code}）线路资料`}
+              >
+                <circle class="node-pulse" r="13" fill="none" stroke={reg.verifiedInBrands ? '#D9F45B' : '#F5F1E8'} stroke-width="1.5" />
+                <circle
+                  class="node-core"
+                  r={reg.verifiedInBrands ? '6.5' : '5'}
+                  fill={reg.verifiedInBrands ? '#FF6A50' : '#F5F1E8'}
+                  stroke="#202127"
+                  stroke-width="2"
+                />
+                <text
+                  x="11"
+                  y="4"
+                  fill={reg.verifiedInBrands ? '#D9F45B' : '#F5F1E8'}
+                  font-family="monospace"
+                  font-size="11"
+                  font-weight="700"
+                >
+                  {reg.code} {reg.name}
+                </text>
+              </g>
+            ))}
+          </g>
+        </g>
+      </svg>
+
+      <div class="map-legend mono">
+        <span><i class="dot-vermilion"></i> 已核验品牌收录地区（{regionBrandMap.filter(r => r.verifiedInBrands).length}）</span>
+        <span><i class="dot-paper"></i> 线路百科探索区（暂无核验品牌清单）</span>
+        <span>鼠标拖动平移 · 按钮缩放 · 点击节点查档</span>
+      </div>
+    </div>
+
+    <!-- Right Dossier Panel -->
+    <aside class="map-dossier" id="map-dossier" aria-live="polite">
+      <div class="dossier-tabs" role="tablist" aria-label="快捷切换地区">
+        {regionBrandMap.map((reg, idx) => (
+          <button
+            type="button"
+            class={`dossier-tab ${idx === 0 ? 'active' : ''}`}
+            data-region-btn={reg.id}
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+          >
+            {reg.name}
+            {!reg.verifiedInBrands && <span class="unverified-mark">*</span>}
+          </button>
+        ))}
+      </div>
+
+      {regionBrandMap.map((reg, idx) => (
+        <div class={`dossier-pane ${idx === 0 ? 'active' : ''}`} data-region-pane={reg.id}>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="archive-badge">{reg.code}</span>
+            <span class="mono" style="font-size:0.76rem;color:var(--atlas-blue);font-weight:700;">
+              {reg.lat} · {reg.lon}
+            </span>
+          </div>
+          <h3 class="editorial-title" style="margin:0 0 0.35rem;font-size:1.55rem;">
+            {reg.name} <span class="mono" style="font-size:0.85rem;font-weight:500;color:var(--atlas-ink-muted);">{reg.enName}</span>
+          </h3>
+          <p style="margin:0 0 0.85rem;font-size:0.88rem;font-weight:700;color:var(--atlas-blue-dark);">
+            {reg.networkRole}
+          </p>
+          <p style="margin:0 0 0.9rem;font-size:0.9rem;color:var(--atlas-ink-muted);">
+            {reg.knowledgeSummary}
+          </p>
+
+          <div class="dossier-block">
+            <div class="mono dossier-label">常见适用场景</div>
+            <ul style="margin:0.4rem 0 0;padding-left:1.1rem;font-size:0.86rem;">
+              {reg.commonUseCases.map((u) => <li>{u}</li>)}
+            </ul>
+          </div>
+
+          <div class="dossier-block">
+            <div class="mono dossier-label">
+              已核验自有品牌收录（{reg.matchedBrands.length} 家）
+            </div>
+            {reg.matchedBrands.length > 0 ? (
+              <div style="display:grid;gap:0.55rem;margin-top:0.55rem;">
+                {reg.matchedBrands.map((b) => (
+                  <a href={`/brands/${b.slug}/`} class="dossier-brand-row">
+                    <div>
+                      <strong style="color:var(--atlas-ink);">{b.name}</strong>
+                      <span class="mono" style="font-size:0.72rem;color:var(--atlas-blue);margin-left:0.4rem;">{b.code}</span>
+                      <div style="font-size:0.78rem;color:var(--atlas-ink-muted);">{b.routeType}</div>
+                    </div>
+                    <span class="mono" style="font-size:0.78rem;font-weight:700;color:var(--atlas-blue);">查档 →</span>
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <p style="margin:0.45rem 0 0;font-size:0.83rem;color:var(--atlas-ink-muted);">
+                当前 6 个自有品牌的已核验公开清单中暂未明确列示该地区，本站坚持不虚构节点地理位置；后续品牌补齐地区核验后将自动同步。
+              </p>
+            )}
+          </div>
+
+          <div style="margin-top:1rem;display:flex;gap:0.6rem;flex-wrap:wrap;">
+            <a href={reg.relatedGuide} class="atlas-btn atlas-btn-sm">阅读相关线路指南</a>
+            <a href="/routes/" class="atlas-btn atlas-btn-sm atlas-btn-paper">全部线路图鉴</a>
+          </div>
+        </div>
+      ))}
+    </aside>
+  </div>
+</div>
+
+<style>
+  .world-map-module {
+    border: 2.5px solid var(--atlas-ink);
+    background: var(--atlas-paper);
+    box-shadow: 8px 8px 0 var(--atlas-ink);
+  }
+  .map-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.75rem 1rem;
+    background: var(--atlas-ink);
+    color: var(--atlas-paper);
+    border-bottom: 2px solid var(--atlas-ink);
+  }
+  .map-layer-group, .map-zoom-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .map-ctrl {
+    padding: 0.34rem 0.68rem;
+    border: 1.5px solid rgba(245, 241, 232, 0.4);
+    background: transparent;
+    color: var(--atlas-paper);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .map-ctrl:hover, .map-ctrl.active {
+    background: var(--atlas-lemon);
+    color: var(--atlas-ink);
+    border-color: var(--atlas-lemon);
+  }
+  .map-zoom-readout {
+    font-size: 0.76rem;
+    color: var(--atlas-lemon);
+    padding-left: 0.3rem;
+  }
+  .map-stage-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  }
+  .map-viewport {
+    position: relative;
+    background: #1C39C7;
+    overflow: hidden;
+    cursor: grab;
+    min-height: 410px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-right: 2px solid var(--atlas-ink);
+    touch-action: none;
+  }
+  .map-viewport.dragging {
+    cursor: grabbing;
+  }
+  .atlas-world-svg {
+    width: 100%;
+    height: auto;
+    min-height: 365px;
+    user-select: none;
+  }
+  .route-arc {
+    stroke-dasharray: 8 6;
+    animation: routeFlow 14s linear infinite;
+  }
+  @keyframes routeFlow {
+    from { stroke-dashoffset: 140; }
+    to { stroke-dashoffset: 0; }
+  }
+  .node-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: nodePing 2.8s ease-out infinite;
+  }
+  @keyframes nodePing {
+    0% { opacity: 0.9; transform: scale(0.65); }
+    100% { opacity: 0; transform: scale(1.45); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .route-arc, .node-pulse { animation: none; }
+  }
+  .map-node {
+    cursor: pointer;
+  }
+  .map-node.is-selected .node-core {
+    fill: #D9F45B;
+    r: 8;
+  }
+  .map-tooltip {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 10;
+    background: var(--atlas-ink);
+    color: var(--atlas-lemon);
+    border: 1.5px solid var(--atlas-lemon);
+    padding: 0.35rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .map-tooltip.show {
+    opacity: 1;
+  }
+  .map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.2rem;
+    padding: 0.6rem 1rem;
+    background: rgba(32, 33, 39, 0.88);
+    color: rgba(245, 241, 232, 0.9);
+    font-size: 0.74rem;
+    border-top: 1.5px solid rgba(245, 241, 232, 0.25);
+  }
+  .dot-vermilion, .dot-paper {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .dot-vermilion { background: #FF6A50; }
+  .dot-paper { background: #F5F1E8; }
+
+  .map-dossier {
+    padding: 1.25rem;
+    background: var(--atlas-paper);
+    color: var(--atlas-ink);
+  }
+  .dossier-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1.5px solid var(--atlas-rule);
+  }
+  .dossier-tab {
+    padding: 0.32rem 0.6rem;
+    border: 1.5px solid var(--atlas-ink);
+    background: var(--atlas-paper-deep);
+    color: var(--atlas-ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dossier-tab.active, .dossier-tab:hover {
+    background: var(--atlas-blue);
+    color: var(--atlas-lemon);
+  }
+  .unverified-mark {
+    color: var(--atlas-vermilion);
+    margin-left: 2px;
+  }
+  .dossier-pane {
+    display: none;
+  }
+  .dossier-pane.active {
+    display: block;
+  }
+  .dossier-block {
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--atlas-rule);
+  }
+  .dossier-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--atlas-ink);
+    text-transform: uppercase;
+  }
+  .dossier-brand-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.55rem 0.7rem;
+    border: 1.5px solid var(--atlas-ink);
+    background: #fff;
+  }
+  .dossier-brand-row:hover {
+    background: var(--atlas-lemon);
+  }
+  @media (max-width: 960px) {
+    .map-stage-grid {
+      grid-template-columns: 1fr;
+    }
+    .map-viewport {
+      border-right: none;
+      border-bottom: 2px solid var(--atlas-ink);
+      min-height: 300px;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const root = document.getElementById('world-route-map');
+    if (!root) return;
+
+    const panGroup = root.querySelector('#map-pan-zoom-group');
+    const viewport = root.querySelector('#map-viewport');
+    const tooltip = root.querySelector('#map-tooltip');
+    const readout = root.querySelector('#map-zoom-readout');
+
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    function applyTransform() {
+      if (!panGroup) return;
+      panGroup.setAttribute('transform', `translate(${tx} ${ty}) scale(${scale})`);
+      if (readout) readout.textContent = Math.round(scale * 100) + '%';
+    }
+
+    function zoomBy(delta) {
+      const next = Math.min(2.4, Math.max(0.85, Number((scale + delta).toFixed(2))));
+      scale = next;
+      applyTransform();
+    }
+
+    root.querySelector('#map-zoom-in')?.addEventListener('click', () => zoomBy(0.25));
+    root.querySelector('#map-zoom-out')?.addEventListener('click', () => zoomBy(-0.25));
+    root.querySelector('#map-reset')?.addEventListener('click', () => {
+      scale = 1;
+      tx = 0;
+      ty = 0;
+      applyTransform();
+    });
+
+    // Pointer drag (mouse + touch)
+    viewport?.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.map-node')) return;
+      dragging = true;
+      startX = e.clientX - tx;
+      startY = e.clientY - ty;
+      viewport.classList.add('dragging');
+      viewport.setPointerCapture(e.pointerId);
+    });
+    viewport?.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      tx = Math.max(-360, Math.min(260, e.clientX - startX));
+      ty = Math.max(-220, Math.min(200, e.clientY - startY));
+      applyTransform();
+    });
+    viewport?.addEventListener('pointerup', () => {
+      dragging = false;
+      viewport.classList.remove('dragging');
+    });
+
+    // Layer switcher
+    const layerBtns = root.querySelectorAll('[data-layer]');
+    const layerRoutes = root.querySelector('.layer-routes');
+    const layerContours = root.querySelector('.layer-contours');
+    const layerGrid = root.querySelector('.layer-grid');
+
+    layerBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        layerBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const mode = btn.getAttribute('data-layer');
+        if (layerRoutes) layerRoutes.style.display = mode === 'all' || mode === 'routes' ? '' : 'none';
+        if (layerContours) layerContours.style.display = mode === 'all' || mode === 'contours' ? '' : 'none';
+        if (layerGrid) layerGrid.style.display = mode === 'all' || mode === 'grid' ? '' : 'none';
+      });
+    });
+
+    // Select region sync (SVG nodes + Dossier tabs)
+    function selectRegion(regionId) {
+      root.querySelectorAll('.map-node').forEach((n) => {
+        n.classList.toggle('is-selected', n.getAttribute('data-region-id') === regionId);
+      });
+      root.querySelectorAll('[data-region-btn]').forEach((b) => {
+        const active = b.getAttribute('data-region-btn') === regionId;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      root.querySelectorAll('[data-region-pane]').forEach((p) => {
+        p.classList.toggle('active', p.getAttribute('data-region-pane') === regionId);
+      });
+    }
+
+    root.querySelectorAll('.map-node').forEach((node) => {
+      const id = node.getAttribute('data-region-id');
+      const name = node.getAttribute('data-region-name');
+      const coord = node.getAttribute('data-region-coord');
+      const role = node.getAttribute('data-region-role');
+
+      node.addEventListener('click', () => id && selectRegion(id));
+      node.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && id) {
+          e.preventDefault();
+          selectRegion(id);
+        }
+      });
+      node.addEventListener('mouseenter', () => {
+        if (!tooltip) return;
+        tooltip.textContent = `${name} [${coord}] · ${role}`;
+        tooltip.classList.add('show');
+      });
+      node.addEventListener('mouseleave', () => {
+        tooltip && tooltip.classList.remove('show');
+      });
+    });
+
+    root.querySelectorAll('[data-region-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-region-btn');
+        if (id) selectRegion(id);
+      });
+    });
+  })();
+</script>

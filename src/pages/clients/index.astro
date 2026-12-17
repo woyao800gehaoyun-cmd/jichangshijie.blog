@@ -1,0 +1,61 @@
+﻿---
+import AtlasLayout from '../../layouts/AtlasLayout.astro';
+import { CLIENT_APPS } from '../../data/clients';
+---
+
+<AtlasLayout
+  title="机场客户端中心：Windows、Mac、iOS、Android与Linux全平台图鉴｜机场世界"
+  description="机场客户端全平台选型图鉴：汇总Clash Verge Rev、Shadowrocket（小火箭）、v2rayN、Quantumult X、Stash、sing-box、v2rayNG、FlClash与Hiddify。"
+  canonicalPath="/clients/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '客户端中心', url: '/clients/' },
+  ]}
+>
+  <section class="atlas-band">
+    <div class="container">
+      <nav class="atlas-breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>客户端中心</span>
+      </nav>
+      <div class="plate-header">
+        <span class="plate-num">CLIENTS</span>
+        <div>
+          <h1 class="plate-title">机场客户端中心</h1>
+          <p class="plate-sub">覆盖 Windows、macOS、iOS、Android 与 Linux 五大操作系统的主流代理客户端兼容性与教程入口。</p>
+        </div>
+        <div class="plate-meta">{CLIENT_APPS.length} VERIFIED CLIENTS</div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-bottom:1.8rem;">
+        <a href="/guides/windows-airport-clients/" class="atlas-btn atlas-btn-sm">Windows 指南</a>
+        <a href="/guides/mac-airport-clients/" class="atlas-btn atlas-btn-sm atlas-btn-paper">macOS 指南</a>
+        <a href="/guides/ios-airport-clients/" class="atlas-btn atlas-btn-sm atlas-btn-paper">iOS / iPhone 指南</a>
+        <a href="/guides/android-airport-clients/" class="atlas-btn atlas-btn-sm atlas-btn-paper">Android 指南</a>
+        <a href="/guides/linux-airport-clients/" class="atlas-btn atlas-btn-sm atlas-btn-paper">Linux 指南</a>
+        <a href="/tools/#tool-client-helper" class="atlas-btn atlas-btn-sm atlas-btn-blue">打开客户端选择助手 →</a>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.25rem;">
+        {CLIENT_APPS.map((app) => (
+          <article style="border:1px solid var(--rule-gray);border-top:2px solid var(--ink-forest);background:var(--atlas-paper);padding:1.25rem;display:flex;flex-direction:column;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.55rem;">
+              <span class="archive-badge">{app.difficulty}</span>
+              <span class="mono" style="font-size:0.75rem;color:var(--atlas-blue);font-weight:700;">{app.cost}</span>
+            </div>
+            <h2 class="editorial-title" style="margin:0 0 0.35rem;font-size:1.3rem;">{app.name}</h2>
+            <div class="mono" style="font-size:0.76rem;color:var(--atlas-ink-muted);margin-bottom:0.65rem;">
+              内核：{app.core}<br/>
+              支持系统：{app.platforms.join(' / ')}<br/>
+              订阅格式：{app.subscriptionFormats.join(' / ')}
+            </div>
+            <p style="margin:0 0 0.7rem;font-size:0.9rem;">{app.summary}</p>
+            <ul style="margin:0 0 1rem;padding-left:1.15rem;font-size:0.84rem;color:var(--atlas-ink-muted);flex:1;">
+              {app.highlights.map((h) => <li style="margin-bottom:0.3rem;">{h}</li>)}
+            </ul>
+            <a href={app.guideSlug} class="atlas-btn atlas-btn-sm atlas-btn-paper">查看配置教程 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</AtlasLayout>

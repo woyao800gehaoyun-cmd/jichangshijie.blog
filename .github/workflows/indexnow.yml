@@ -1,0 +1,26 @@
+name: IndexNow Submit (jichangshijie.blog)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+
+jobs:
+  submit-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Wait 45s for Cloudflare Pages propagation
+        run: sleep 45
+      - name: Submit URLs to IndexNow
+        run: node scripts/indexing/submit-indexnow.mjs
+        continue-on-error: true
