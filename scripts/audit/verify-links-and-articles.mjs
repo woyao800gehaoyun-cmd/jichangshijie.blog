@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const EXPECTED = {
-  guangnianti: { name: '光年梯', rank: 1, url: 'https://gnt001.gntvipaff.cc/#/?code=3Nq3FpHu', promo: 'GNT80' },
+  guangnianti: { name: '光年梯', rank: 1, url: 'https://vip01.gntvipaff.cc/#/?code=3Nq3FpHu', promo: 'GNT80' },
   jilianyun: { name: '极连云', rank: 2, url: 'https://haozevpn02.jlyvipaff.com/#/?code=6aTAi9bW', promo: 'JLY888' },
   kuaili: { name: '快狸', rank: 3, url: 'https://aolaiyun01.kuailiaff.com/#/?code=AFR8PsiY', promo: 'kl888' },
   sujie: { name: '速界', rank: 4, url: 'https://pygllc.speedworldaff.cc/#/?code=7s0EsI7w', promo: 'sujie888' },
